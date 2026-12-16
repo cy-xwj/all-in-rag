@@ -1,0 +1,46 @@
+<Slide
+    notes={`[11:50-13:20]
+• 余弦看方向，点积叠加模长，欧氏看端点距离
+• L2 归一化后三者近邻排序完全等价
+• MTEB 重点看 Retrieval 与目标语言得分
+互动：0.8 的相似度能当成 80% 正确率吗？
+→ 过渡：文本之外，图片怎么进同一个空间`}
+    style={{ width: '1280px', height: '720px', background: '#F7FAF9', padding: '60px', fontFamily: 'Microsoft YaHei', position: 'relative' }}
+>
+    <Box style={{ position: 'absolute', left: 60, top: 30 }}>
+        <Text style={{ fontSize: 14, color: '#0F766E', letterSpacing: 1 }}>CH.03 / 索引构建</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 60, width: 1160 }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#12303A', lineHeight: 1.2 }}>相似度度量：方向、模长与几何等价性</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 116, width: 1160, height: 1, background: '#D9E6E2' }} />
+
+    <Box style={{ position: 'absolute', left: 60, top: 140, width: 560, height: 512, flexDirection: 'column', gap: 14 }}>
+        <Box style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 8 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#12303A' }}>三种度量</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.5 }}>余弦：cos(q,d) = (q·d) / (||q||·||d||)，只比方向；点积：q·d = ||q||·||d||·cosθ，叠加模长；欧氏：||q−d|| 衡量端点直线距离。</Text>
+        </Box>
+        <Box style={{ background: '#0B3B36', borderRadius: 8, padding: 18, flexDirection: 'column', gap: 8 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#FFFFFF' }}>L2 归一化后的等价性</Text>
+            <Text style={{ fontSize: 22, color: '#FFFFFF', lineHeight: 1.4 }}>||q - d||² = 2 - 2cos(q, d)</Text>
+            <Text style={{ fontSize: 16, color: '#A8D8CE', lineHeight: 1.4 }}>单位长度下点积直接等于余弦；余弦降序、点积降序、欧氏升序得到的最近邻排列完全一致。</Text>
+        </Box>
+        <Box style={{ background: '#EAF4F1', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 8 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0F766E' }}>别把几何投影当概率</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.5 }}>单位向量甲 (0.8,0.6) 与乙 (0.6,0.8)：查询沿 (1,0) 时甲以 0.8 领先，转向 (0,1) 后乙反超。0.8 只是方向投影，不是 80% 正确率。</Text>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 640, top: 140, width: 580, height: 294, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 8, justifyContent: 'center', alignItems: 'center' }}>
+        <Image src="assets/tpl_cosine.png" style={{ width: 300, height: 273, objectFit: 'contain' }} />
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 640, top: 448, width: 580, height: 204, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 8 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#12303A' }}>MTEB 选型的四维权衡</Text>
+        <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.5 }}>参数量（显存与延迟）· Retrieval 任务得分与目标语言（中文看 C-MTEB）· 嵌入维度（100 万条 768 维 FP32 ≈ 3.07 GB，翻倍则存储翻倍）· 最大 Token（分块不能突破）。</Text>
+        <Text style={{ fontSize: 16, color: '#B45309', lineHeight: 1.4 }}>三步闭环：候选基线 → 私有评测集 → 与分块策略协同迭代验证。</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 674 }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>10 / 23</Text>
+    </Box>
+</Slide>

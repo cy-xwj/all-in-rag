@@ -1,0 +1,72 @@
+<figure class="concept-figure arch-diagram">
+  <svg viewBox="0 0 680 284" role="img" aria-label="IVF 聚类分区与 HNSW 分层可导航小世界图原理对比">
+    <defs>
+      <marker id="ann-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+        <path d="M0 0 L6 3 L0 6 Z" fill="var(--theme-color)"/>
+      </marker>
+    </defs>
+    <!-- Left panel: IVF -->
+    <rect x="10" y="12" width="322" height="258" rx="8" fill="var(--paper)" stroke="var(--line)"/>
+    <text x="171" y="36" text-anchor="middle" fill="var(--deep-green)" font-size="13.5" font-weight="600">IVF：聚类分区与局部探查</text>
+    <!-- Highlighted probed Voronoi cells -->
+    <polygon points="36,56 172,56 150,152 46,162" fill="var(--selected)" stroke="var(--theme-color)" stroke-width="1.4"/>
+    <polygon points="172,56 310,56 310,144 150,152" fill="var(--tint)" stroke="var(--line)"/>
+    <polygon points="46,162 150,152 178,236 36,236" fill="var(--tint)" stroke="var(--line)"/>
+    <polygon points="150,152 310,144 310,236 178,236" fill="var(--tint)" stroke="var(--line)"/>
+    <!-- Centroids -->
+    <g fill="var(--ink)" font-size="11">
+      <circle cx="104" cy="105" r="5" fill="var(--deep-green)"/><text x="104" y="95" text-anchor="middle" fill="var(--deep-green)" font-weight="600">簇中心 C₁</text>
+      <circle cx="235" cy="96" r="4.5" fill="var(--muted)"/><text x="235" y="86" text-anchor="middle" fill="var(--muted)">C₂</text>
+      <circle cx="106" cy="200" r="4.5" fill="var(--muted)"/><text x="106" y="218" text-anchor="middle" fill="var(--muted)">C₃</text>
+      <circle cx="242" cy="196" r="4.5" fill="var(--muted)"/><text x="242" y="214" text-anchor="middle" fill="var(--muted)">C₄</text>
+    </g>
+    <!-- Data points -->
+    <g fill="var(--ink)" opacity=".75">
+      <circle cx="68" cy="82" r="2.5"/><circle cx="132" cy="128" r="2.5"/><circle cx="76" cy="136" r="2.5"/>
+      <circle cx="164" cy="118" r="2.5"/><circle cx="212" cy="124" r="2.5"/><circle cx="272" cy="86" r="2.5"/>
+      <circle cx="74" cy="184" r="2.5"/><circle cx="136" cy="176" r="2.5"/><circle cx="216" cy="174" r="2.5"/>
+    </g>
+    <!-- Query point near boundary -->
+    <circle cx="144" cy="118" r="5.5" fill="#e5534b"/>
+    <text x="144" y="136" text-anchor="middle" fill="#e5534b" font-size="11" font-weight="600">查询 q</text>
+    <text x="171" y="256" text-anchor="middle" fill="var(--muted)" font-size="11">仅搜索最近的 nprobe 个簇；边界邻近点需增大 nprobe</text>
+
+    <!-- Right panel: HNSW -->
+    <rect x="348" y="12" width="322" height="258" rx="8" fill="var(--paper)" stroke="var(--line)"/>
+    <text x="509" y="36" text-anchor="middle" fill="var(--deep-green)" font-size="13.5" font-weight="600">HNSW：多层图由粗到细导航</text>
+    <!-- Layer 2 -->
+    <polygon points="374,80 634,80 650,52 390,52" fill="var(--tint)" stroke="var(--line)"/>
+    <text x="364" y="70" fill="var(--muted)" font-size="10.5">L2</text>
+    <line x1="418" y1="66" x2="554" y2="66" stroke="var(--theme-color)" stroke-width="2" marker-end="url(#ann-arrow)"/>
+    <circle cx="418" cy="66" r="4.5" fill="var(--deep-green)"/><text x="418" y="48" text-anchor="middle" fill="var(--deep-green)" font-size="10.5">入口</text>
+    <circle cx="554" cy="66" r="4.5" fill="var(--deep-green)"/>
+    <circle cx="618" cy="66" r="3.5" fill="var(--muted)"/>
+
+    <!-- Layer 1 -->
+    <polygon points="374,148 634,148 650,116 390,116" fill="var(--tint)" stroke="var(--line)"/>
+    <text x="364" y="136" fill="var(--muted)" font-size="10.5">L1</text>
+    <line x1="554" y1="71" x2="554" y2="128" stroke="var(--theme-color)" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#ann-arrow)"/>
+    <g stroke="var(--line)" stroke-width="1.2">
+      <line x1="422" y1="132" x2="486" y2="132"/><line x1="486" y1="132" x2="554" y2="132"/><line x1="554" y1="132" x2="614" y2="132"/>
+    </g>
+    <line x1="554" y1="132" x2="492" y2="132" stroke="var(--theme-color)" stroke-width="2" marker-end="url(#ann-arrow)"/>
+    <circle cx="422" cy="132" r="3.5" fill="var(--muted)"/><circle cx="614" cy="132" r="3.5" fill="var(--muted)"/>
+    <circle cx="554" cy="132" r="4.5" fill="var(--deep-green)"/><circle cx="486" cy="132" r="4.5" fill="var(--deep-green)"/>
+
+    <!-- Layer 0 -->
+    <polygon points="374,224 634,224 650,184 390,184" fill="var(--selected)" stroke="var(--theme-color)" stroke-width="1.2"/>
+    <text x="364" y="208" fill="var(--deep-green)" font-size="10.5" font-weight="600">L0</text>
+    <line x1="486" y1="137" x2="486" y2="198" stroke="var(--theme-color)" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#ann-arrow)"/>
+    <g stroke="var(--line)" stroke-width="1">
+      <line x1="408" y1="204" x2="452" y2="212"/><line x1="452" y1="212" x2="486" y2="202"/><line x1="486" y1="202" x2="528" y2="198"/>
+      <line x1="486" y1="202" x2="516" y2="215"/><line x1="528" y1="198" x2="574" y2="210"/><line x1="574" y1="210" x2="622" y2="200"/>
+    </g>
+    <line x1="486" y1="202" x2="514" y2="213" stroke="var(--theme-color)" stroke-width="2" marker-end="url(#ann-arrow)"/>
+    <circle cx="408" cy="204" r="3" fill="var(--ink)"/><circle cx="452" cy="212" r="3" fill="var(--ink)"/>
+    <circle cx="486" cy="202" r="4" fill="var(--deep-green)"/><circle cx="528" cy="198" r="3" fill="var(--ink)"/>
+    <circle cx="574" cy="210" r="3" fill="var(--ink)"/><circle cx="622" cy="200" r="3" fill="var(--ink)"/>
+    <circle cx="518" cy="214" r="5" fill="#e5534b"/><text x="536" y="218" fill="#e5534b" font-size="11" font-weight="600">近邻</text>
+    <text x="509" y="256" text-anchor="middle" fill="var(--muted)" font-size="11">上层跨越大步长定位区域，底层 L0 沿密集边精确收敛</text>
+  </svg>
+  <figcaption>图 3-4　两种主流近似最近邻索引思路：IVF 通过聚类缩小扫描桶，HNSW 通过分层邻接图实现由粗到细的图路由。</figcaption>
+</figure>

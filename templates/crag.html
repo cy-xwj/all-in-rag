@@ -1,0 +1,54 @@
+<figure class="concept-figure arch-diagram">
+  <svg viewBox="0 0 680 248" role="img" aria-label="CRAG 校正检索工作流：检索评估器将候选分为正确、模糊、不正确三档，分别触发知识分解精炼、内部精炼结合外部搜索、以及查询改写后触发外部搜索">
+    <defs>
+      <marker id="crag-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+        <path d="M0 0 L6 3 L0 6 Z" fill="var(--theme-color)"/>
+      </marker>
+    </defs>
+    <g font-size="12" text-anchor="middle" fill="var(--ink)">
+      <!-- Retrieve -->
+      <rect x="16" y="96" width="106" height="54" rx="6" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="69" y="119" font-weight="600">1. 初步检索</text>
+      <text x="69" y="137" font-size="10.5" fill="var(--muted)">内部知识库 Top-K</text>
+
+      <line x1="122" y1="123" x2="152" y2="123" stroke="var(--theme-color)" stroke-width="1.8" marker-end="url(#crag-arrow)"/>
+
+      <!-- Evaluator -->
+      <rect x="156" y="90" width="124" height="66" rx="6" fill="var(--selected)" stroke="var(--theme-color)" stroke-width="1.5"/>
+      <text x="218" y="116" font-weight="600" fill="var(--deep-green)">2. 检索评估器</text>
+      <text x="218" y="133" font-size="10.5">逐篇打分与阈值判定</text>
+      <text x="218" y="148" font-size="10.5" fill="var(--muted)">Correct / Ambiguous / Incorrect</text>
+
+      <!-- 3 branches -->
+      <path d="M280 105 H318 V44 H348" fill="none" stroke="var(--theme-color)" stroke-width="1.7" marker-end="url(#crag-arrow)"/>
+      <line x1="280" y1="123" x2="348" y2="123" stroke="var(--theme-color)" stroke-width="1.7" marker-end="url(#crag-arrow)"/>
+      <path d="M280 141 H318 V202 H348" fill="none" stroke="var(--theme-color)" stroke-width="1.7" marker-end="url(#crag-arrow)"/>
+
+      <!-- Branch 1: Correct -->
+      <rect x="352" y="18" width="202" height="52" rx="6" fill="var(--selected)" stroke="var(--theme-color)"/>
+      <text x="453" y="39" font-weight="600" fill="var(--deep-green)">正确：知识精炼（分解→筛选→重组）</text>
+      <text x="453" y="56" font-size="10.5">剔除无关句子，仅保留高相关知识条</text>
+
+      <!-- Branch 2: Ambiguous -->
+      <rect x="352" y="96" width="202" height="54" rx="6" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="453" y="118" font-weight="600">模糊：内部精炼 + 外部补充检索</text>
+      <text x="453" y="135" font-size="10.5" fill="var(--muted)">合并内部可用片段与外部网络检索结果</text>
+
+      <!-- Branch 3: Incorrect -->
+      <rect x="352" y="176" width="202" height="52" rx="6" fill="var(--tint)" stroke="#e5534b"/>
+      <text x="453" y="197" font-weight="600">不正确：丢弃内部文档 + 改写检索</text>
+      <text x="453" y="214" font-size="10.5" fill="var(--muted)">将问题改写为搜索关键词后查外部来源</text>
+
+      <!-- Converge to Generation -->
+      <path d="M554 44 H574 V118 H590" fill="none" stroke="var(--theme-color)" stroke-width="1.7" marker-end="url(#crag-arrow)"/>
+      <line x1="554" y1="123" x2="590" y2="123" stroke="var(--theme-color)" stroke-width="1.7" marker-end="url(#crag-arrow)"/>
+      <path d="M554 202 H574 V128 H590" fill="none" stroke="var(--theme-color)" stroke-width="1.7" marker-end="url(#crag-arrow)"/>
+
+      <rect x="594" y="90" width="74" height="66" rx="6" fill="var(--selected)" stroke="var(--theme-color)" stroke-width="1.5"/>
+      <text x="631" y="118" font-weight="600" fill="var(--deep-green)">3. 生成</text>
+      <text x="631" y="136" font-size="10.5">基于修正后</text>
+      <text x="631" y="150" font-size="10.5">上下文作答</text>
+    </g>
+  </svg>
+  <figcaption>图 4-4　CRAG 在检索与生成之间插入质量评估层，避免低质量甚至错误上下文直接污染大语言模型。</figcaption>
+</figure>

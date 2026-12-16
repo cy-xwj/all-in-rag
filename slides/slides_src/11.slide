@@ -1,0 +1,39 @@
+<Slide
+    notes={`[13:20-14:40]
+• 双编码器把图文映射到同一共享空间
+• N×N 矩阵对角线是正例，行列双向对比
+• 0.9411：文本语义偏置让联合查询向量偏转
+互动：密集表格里的数字该靠跨模态检索吗？
+→ 过渡：向量多了，怎么毫秒级找出来`}
+    style={{ width: '1280px', height: '720px', background: '#F7FAF9', padding: '60px', fontFamily: 'Microsoft YaHei', position: 'relative' }}
+>
+    <Box style={{ position: 'absolute', left: 60, top: 30 }}>
+        <Text style={{ fontSize: 14, color: '#0F766E', letterSpacing: 1 }}>CH.03 / 索引构建</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 60, width: 1160 }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#12303A', lineHeight: 1.2 }}>多模态嵌入：跨过文本与图像之间的模态墙</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 116, width: 1160, height: 1, background: '#D9E6E2' }} />
+
+    <Box style={{ position: 'absolute', left: 140, top: 140, width: 1000, height: 320, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 10, justifyContent: 'center', alignItems: 'center' }}>
+        <Image src="assets/tpl_multimodal.png" style={{ width: 800, height: 311, objectFit: 'contain' }} />
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 60, top: 476, width: 1160, height: 176, flexDirection: 'row', gap: 14 }}>
+        <Box style={{ flex: 1, background: '#EAF4F1', borderRadius: 8, padding: 14, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0F766E' }}>双编码器 + 对称对比</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.45 }}>图像编码器与文本编码器分别投影、L2 归一化到共享空间；N 对图文形成 N×N 矩阵，对角线 N 项为正例，其余 N²−N 为负例。</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#D9F0E8', borderRadius: 8, padding: 14, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0F766E' }}>0.9411 的启示</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.45 }}>入库是纯视觉向量，查询是「图片 + 一条龙」的图文联合向量：文本语义注入造成角度偏移，Top1 命中自身却不是 1.0。</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#EAF4F1', borderRadius: 8, padding: 14, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0F766E' }}>能力边界</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.45 }}>bge-visualized-m3 把图像 patch token 与文本同维联合建模，支持图文组合检索；但密集表格的具体数字仍需 OCR 或多模态大模型精读。</Text>
+        </Box>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 674 }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>11 / 23</Text>
+    </Box>
+</Slide>

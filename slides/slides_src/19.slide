@@ -1,0 +1,61 @@
+<Slide
+    notes={`[25:40-27:00]
+• 下游要强 Schema，Prompt 只是软引导
+• 四层有效性：语法 / 模式 / 语义 / 证据
+• Pydantic 先注入 JSON Schema，再解析校验
+互动：格式合法等于事实正确吗？
+→ 过渡：保证语法合法要靠解码期约束`}
+    style={{ width: '1280px', height: '720px', background: '#F7FAF9', padding: '60px', fontFamily: 'Microsoft YaHei', position: 'relative' }}
+>
+    <Box style={{ position: 'absolute', left: 60, top: 30 }}>
+        <Text style={{ fontSize: 14, color: '#0F766E', letterSpacing: 1 }}>CH.05 / 生成集成</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 60, width: 1160 }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#12303A', lineHeight: 1.2 }}>结构化生成：为什么下游需要强 Schema</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 116, width: 1160, height: 1, background: '#D9E6E2' }} />
+
+    <Box style={{ position: 'absolute', left: 60, top: 140, width: 560, height: 512, flexDirection: 'column', gap: 12 }}>
+        <Box style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 8 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#12303A' }}>自由文本不够用</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.5 }}>客服要含产品名 / 价格 / 特性的 JSON 列表渲染商品卡片；自然语言转 API 调用要精确抽取 departure / destination / date；新闻与合同要抽事件、时间、人物入库。</Text>
+        </Box>
+        <Box style={{ background: '#0B3B36', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 8 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#FFFFFF' }}>四层有效性</Text>
+            <Text style={{ fontSize: 16, color: '#A8D8CE', lineHeight: 1.5 }}>语法有效：能被 JSON 解析器无报错读取；模式有效：字段名、类型、枚举与必填符合约定；语义有效：数值归属正确不张冠李戴；证据充分：属性有检索材料支撑而非凭空猜想。</Text>
+        </Box>
+        <Box style={{ background: '#EAF4F1', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 8 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0F766E' }}>PydanticOutputParser 四步</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.5 }}>定义 BaseModel 与 Field 描述 → get_format_instructions 提取 JSON Schema 注入提示 → 执行链生成 → 反序列化字典后 model_validate 逐项校验，失败抛异常触发重试。</Text>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 640, top: 140, width: 580, height: 512, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 18, flexDirection: 'column', gap: 12 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#12303A' }}>格式化生成的实现阶梯</Text>
+        <Box style={{ flexDirection: 'column', gap: 4 }}>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#0F766E' }}>明确指令要求 JSON</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.4 }}>软性引导，仍可能附带解释性前后缀文字。</Text>
+        </Box>
+        <Box style={{ height: 1, background: '#E2E8F0' }} />
+        <Box style={{ flexDirection: 'column', gap: 4 }}>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#0F766E' }}>提供 JSON Schema</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.4 }}>明确键名、类型与描述，仍无法杜绝极小概率语法失误。</Text>
+        </Box>
+        <Box style={{ height: 1, background: '#E2E8F0' }} />
+        <Box style={{ flexDirection: 'column', gap: 4 }}>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#0F766E' }}>Few-shot 示例</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.4 }}>对齐字段语义粒度与缺失值格式规范，最有助于稳定输出。</Text>
+        </Box>
+        <Box style={{ height: 1, background: '#E2E8F0' }} />
+        <Box style={{ flexDirection: 'column', gap: 4 }}>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#B45309' }}>受约束解码 / 解析校验</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.4 }}>解码期每一步保证语法合法；生成后由 Output Parser 与强类型对象兜底校验。</Text>
+        </Box>
+        <Box style={{ background: '#EAF4F1', borderRadius: 8, padding: 14, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.45 }}>LlamaIndex 视角：响应合成（compact / refine）决定如何组织上下文；结构化输出优先判断模型是否原生支持 Function Calling，否则回退到「Schema 注入 + 解析验证」。</Text>
+        </Box>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 674 }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>19 / 23</Text>
+    </Box>
+</Slide>

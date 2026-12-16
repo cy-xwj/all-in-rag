@@ -1,0 +1,17 @@
+<figure class="concept-figure">
+  <div class="encoding" aria-label="四个词元的隐藏向量逐列取平均，得到一个四维文本向量">
+    <div><strong>词元表示</strong>
+      <div class="tensor" aria-hidden="true">
+        <span>h₁</span><i>1</i><i>0</i><i>2</i><i>1</i>
+        <span>h₂</span><i>0</i><i>2</i><i>0</i><i>1</i>
+        <span>h₃</span><i>2</i><i>2</i><i>2</i><i>0</i>
+        <span>h₄</span><i>1</i><i>2</i><i>0</i><i>0</i>
+      </div>
+    </div>
+    <span class="operation">逐列取均值</span>
+    <div><strong>文本块表示</strong>
+      <div class="tensor pooled"><span>v</span><i>1</i><i>1.5</i><i>1</i><i>0.5</i></div>
+    </div>
+  </div>
+  <figcaption>图 2-2　四个词元各有四个坐标。均值池化消去了词元这一维，保留四个特征维度。数值仅用于示意。</figcaption>
+</figure>

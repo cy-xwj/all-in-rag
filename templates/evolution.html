@@ -1,0 +1,71 @@
+<figure class="concept-figure arch-diagram">
+  <svg viewBox="0 0 680 315" role="img" aria-label="RAG 三代技术演进对比：初级 RAG 为线性检索生成；高级 RAG 增加检索前优化与检索后精排；模块化 RAG 支持动态路由、分支与迭代修正">
+    <defs>
+      <marker id="evo-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+        <path d="M0 0 L6 3 L0 6 Z" fill="var(--theme-color)"/>
+      </marker>
+    </defs>
+    <!-- Row 1: Naive RAG -->
+    <rect x="10" y="10" width="660" height="76" rx="8" fill="var(--paper)" stroke="var(--line)"/>
+    <text x="24" y="32" fill="var(--deep-green)" font-size="13.5" font-weight="600">1. 初级 RAG（Naive RAG）：固定线性流水线</text>
+    <g font-size="12.5" text-anchor="middle" fill="var(--ink)">
+      <rect x="24" y="42" width="118" height="32" rx="5" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="83" y="63">原始问题</text>
+      <line x1="142" y1="58" x2="174" y2="58" stroke="var(--theme-color)" stroke-width="1.8" marker-end="url(#evo-arrow)"/>
+      <rect x="178" y="42" width="144" height="32" rx="5" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="250" y="63">单路向量 Top-K 检索</text>
+      <line x1="322" y1="58" x2="354" y2="58" stroke="var(--theme-color)" stroke-width="1.8" marker-end="url(#evo-arrow)"/>
+      <rect x="358" y="42" width="136" height="32" rx="5" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="426" y="63">拼接上下文提示</text>
+      <line x1="494" y1="58" x2="526" y2="58" stroke="var(--theme-color)" stroke-width="1.8" marker-end="url(#evo-arrow)"/>
+      <rect x="530" y="42" width="124" height="32" rx="5" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="592" y="63">LLM 直接生成</text>
+    </g>
+
+    <!-- Row 2: Advanced RAG -->
+    <rect x="10" y="98" width="660" height="86" rx="8" fill="var(--paper)" stroke="var(--line)"/>
+    <text x="24" y="120" fill="var(--deep-green)" font-size="13.5" font-weight="600">2. 高级 RAG（Advanced RAG）：检索前 + 检索后双端增强</text>
+    <g font-size="12" text-anchor="middle" fill="var(--ink)">
+      <rect x="24" y="132" width="136" height="40" rx="5" fill="var(--selected)" stroke="var(--theme-color)"/>
+      <text x="92" y="149" font-weight="600" fill="var(--deep-green)">检索前优化</text>
+      <text x="92" y="165" font-size="11" fill="var(--ink)">改写 / 分解 / HyDE</text>
+      <line x1="160" y1="152" x2="186" y2="152" stroke="var(--theme-color)" stroke-width="1.8" marker-end="url(#evo-arrow)"/>
+      <rect x="190" y="132" width="136" height="40" rx="5" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="258" y="149" font-weight="600">混合与过滤检索</text>
+      <text x="258" y="165" font-size="11" fill="var(--muted)">稀疏 + 密集 + 元数据</text>
+      <line x1="326" y1="152" x2="352" y2="152" stroke="var(--theme-color)" stroke-width="1.8" marker-end="url(#evo-arrow)"/>
+      <rect x="356" y="132" width="146" height="40" rx="5" fill="var(--selected)" stroke="var(--theme-color)"/>
+      <text x="429" y="149" font-weight="600" fill="var(--deep-green)">检索后优化</text>
+      <text x="429" y="165" font-size="11" fill="var(--ink)">重排 / 扩展 / 压缩</text>
+      <line x1="502" y1="152" x2="528" y2="152" stroke="var(--theme-color)" stroke-width="1.8" marker-end="url(#evo-arrow)"/>
+      <rect x="532" y="132" width="122" height="40" rx="5" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="593" y="149" font-weight="600">LLM 合成回答</text>
+      <text x="593" y="165" font-size="11" fill="var(--muted)">格式约束与引用</text>
+    </g>
+
+    <!-- Row 3: Modular RAG -->
+    <rect x="10" y="196" width="660" height="108" rx="8" fill="var(--paper)" stroke="var(--line)"/>
+    <text x="24" y="218" fill="var(--deep-green)" font-size="13.5" font-weight="600">3. 模块化 RAG（Modular RAG）：积木式可编排与自适应循环</text>
+    <g font-size="12" text-anchor="middle" fill="var(--ink)">
+      <rect x="24" y="236" width="102" height="42" rx="5" fill="var(--selected)" stroke="var(--theme-color)"/>
+      <text x="75" y="254" font-weight="600" fill="var(--deep-green)">动态路由</text>
+      <text x="75" y="270" font-size="11">文档 / SQL / 图谱</text>
+      <line x1="126" y1="257" x2="152" y2="257" stroke="var(--theme-color)" stroke-width="1.8" marker-end="url(#evo-arrow)"/>
+      <rect x="156" y="236" width="126" height="42" rx="5" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="219" y="254" font-weight="600">多路径并行检索</text>
+      <text x="219" y="270" font-size="11" fill="var(--muted)">局部与全局记忆融合</text>
+      <line x1="282" y1="257" x2="308" y2="257" stroke="var(--theme-color)" stroke-width="1.8" marker-end="url(#evo-arrow)"/>
+      <rect x="312" y="236" width="124" height="42" rx="5" fill="var(--selected)" stroke="var(--theme-color)"/>
+      <text x="374" y="254" font-weight="600" fill="var(--deep-green)">评估与预测模块</text>
+      <text x="374" y="270" font-size="11">判断证据是否充分</text>
+      <line x1="436" y1="257" x2="464" y2="257" stroke="var(--theme-color)" stroke-width="1.8" marker-end="url(#evo-arrow)"/>
+      <rect x="468" y="236" width="186" height="42" rx="5" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="561" y="254" font-weight="600">生成 / 触发下一跳检索</text>
+      <text x="561" y="270" font-size="11" fill="var(--muted)">条件分支、重写与迭代修正</text>
+      <!-- Feedback loop arrow -->
+      <path d="M374 278 V294 H75 V282" fill="none" stroke="var(--theme-color)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#evo-arrow)"/>
+      <text x="224" y="291" font-size="10.5" fill="var(--deep-green)">证据不足时：补充检索或切换数据源</text>
+    </g>
+  </svg>
+  <figcaption>图 1-2　RAG 的三种架构范式：从单向线性管道演进为检索前后优化，再演进为可编排的条件分支与反馈循环。</figcaption>
+</figure>

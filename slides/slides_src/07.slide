@@ -1,0 +1,70 @@
+<Slide
+    notes={`[07:10-08:40]
+• 池化把 n×d 压成单一 d 维向量，信息必然稀释
+• 无关主题按 1/√n 拉低与查询的相似度
+• Lost in the Middle 是生成阶段的 U 型注意力
+互动：块切太小又会出现什么问题？
+→ 过渡：把五种切法摆在一张表上比较`}
+    style={{ width: '1280px', height: '720px', background: '#F7FAF9', padding: '60px', fontFamily: 'Microsoft YaHei', position: 'relative' }}
+>
+    <Box style={{ position: 'absolute', left: 60, top: 30 }}>
+        <Text style={{ fontSize: 14, color: '#0F766E', letterSpacing: 1 }}>CH.02 / 数据准备</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 60, width: 1160 }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#12303A', lineHeight: 1.2 }}>分块不是越大越好：两次信息损失</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 116, width: 1160, height: 1, background: '#D9E6E2' }} />
+
+    <Box style={{ position: 'absolute', left: 60, top: 140, width: 560, height: 468, flexDirection: 'column', gap: 14 }}>
+        <Box style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 10 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#12303A' }}>嵌入阶段：池化压缩</Text>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Box style={{ background: '#EAF4F1', borderRadius: 6, padding: 8 }}><Text style={{ fontSize: 16, color: '#0F766E' }}>分词</Text></Box>
+                <Text style={{ fontSize: 18, color: '#0F766E' }}>→</Text>
+                <Box style={{ background: '#EAF4F1', borderRadius: 6, padding: 8 }}><Text style={{ fontSize: 16, color: '#0F766E' }}>逐词元向量</Text></Box>
+                <Text style={{ fontSize: 18, color: '#0F766E' }}>→</Text>
+                <Box style={{ background: '#D9F0E8', borderRadius: 6, padding: 8 }}><Text style={{ fontSize: 16, fontWeight: 'bold', color: '#0F766E' }}>单一向量</Text></Box>
+            </Box>
+            <Box style={{ background: '#0B3B36', borderRadius: 8, padding: 14, flexDirection: 'column', gap: 6 }}>
+                <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#FFFFFF' }}>v = ( 1 / n ) Σ h_i</Text>
+                <Text style={{ fontSize: 16, color: '#A8D8CE', lineHeight: 1.4 }}>n 个近似正交主题混入时，与纯净查询的余弦相似度约按 1/√n 跌落。</Text>
+            </Box>
+        </Box>
+        <Box style={{ background: '#EAF4F1', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 8 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0F766E' }}>主题稀释：鲁班七号</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.5 }}>把「技能介绍 / 推荐出装 / 背景故事」塞进一个大块，问「怎么出装」时整块相关性被稀释而召不回；拆成三块后，出装块高度聚焦。</Text>
+        </Box>
+        <Box style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 8 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#B45309' }}>反向风险：切太碎</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.5 }}>只留「单段最长 60 分钟」，丢掉「A 专业版 / 4K 模式」，字面精确但主语与适用条件断裂。</Text>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 640, top: 140, width: 580, height: 468, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 18, flexDirection: 'column', gap: 12 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#12303A' }}>生成阶段：大海捞针（U 型注意力）</Text>
+        <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.5 }}>关键信息位于长上下文中部时，准确率明显下降；模型更记得开头与结尾。</Text>
+        <Box style={{ height: 170, flexDirection: 'row', alignItems: 'flex-end', gap: 14, padding: 10, border: '1px solid #E2E8F0', borderRadius: 8, background: '#FAFCFB' }}>
+            <Box style={{ flex: 1, height: 130, background: '#0F766E', borderRadius: 4 }} />
+            <Box style={{ flex: 1, height: 92, background: '#5FB3A6', borderRadius: 4 }} />
+            <Box style={{ flex: 1, height: 42, background: '#B7DCD4', borderRadius: 4 }} />
+            <Box style={{ flex: 1, height: 92, background: '#5FB3A6', borderRadius: 4 }} />
+            <Box style={{ flex: 1, height: 130, background: '#0F766E', borderRadius: 4 }} />
+        </Box>
+        <Box style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 4 }}>
+            <Text style={{ fontSize: 16, color: '#64748B' }}>开头</Text>
+            <Text style={{ fontSize: 16, color: '#B45309' }}>中间最易忽略</Text>
+            <Text style={{ fontSize: 16, color: '#64748B' }}>结尾</Text>
+        </Box>
+        <Box style={{ background: '#EAF4F1', borderRadius: 8, padding: 14, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0F766E' }}>两类损失要分清</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.5 }}>池化损失发生在嵌入编码阶段；中间迷失发生在证据已进入上下文之后。</Text>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 60, top: 620, width: 1160, height: 36, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 16, color: '#0F766E', lineHeight: 1.4 }}>分块的本质：在「主题集中」与「语境完整」之间找平衡</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 674 }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>07 / 23</Text>
+    </Box>
+</Slide>

@@ -1,0 +1,50 @@
+<Slide
+    notes={`[21:00-22:40]
+• 原始问题常不是最优检索输入
+• Step-back 先抽象出原理，再代回具体条件
+• HyDE 把短查询→长文档变成文档→文档匹配
+互动：语义路由和 LLM 意图路由怎么选？
+→ 过渡：召回之后还要精排`}
+    style={{ width: '1280px', height: '720px', background: '#F7FAF9', padding: '60px', fontFamily: 'Microsoft YaHei', position: 'relative' }}
+>
+    <Box style={{ position: 'absolute', left: 60, top: 30 }}>
+        <Text style={{ fontSize: 14, color: '#0F766E', letterSpacing: 1 }}>CH.04 / 检索优化</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 60, width: 1160 }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#12303A', lineHeight: 1.2 }}>查询重构与分发：先修问题，再选路径</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 116, width: 1160, height: 1, background: '#D9E6E2' }} />
+
+    <Box style={{ position: 'absolute', left: 60, top: 140, width: 560, height: 512, flexDirection: 'column', gap: 8 }}>
+        <Box style={{ background: '#EAF4F1', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0F766E' }}>多查询与问题分解</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.45 }}>同一需求生成多条等价改写并行召回；复合问题拆成独立子问题。例：《流浪地球》拆成「AI 技术」「未来社会」「刘慈欣观点」三问。</Text>
+        </Box>
+        <Box style={{ background: '#0B3B36', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#FFFFFF' }}>退步提问 Step-back</Text>
+            <Text style={{ fontSize: 16, color: '#A8D8CE', lineHeight: 1.45 }}>先抽象出背后的原理再推理：理想气体温度 2 倍、体积 8 倍 → 退到 PV = nRT，稳健推出压力变为原来的 1/4。</Text>
+        </Box>
+        <Box style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0F766E' }}>HyDE 假设性文档嵌入</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.45 }}>先让 LLM 写一篇「看起来能完美回答」的假设文档，编码后拿它去匹配真实文档；把困难的「短查询→长文档」转成「文档→文档」。</Text>
+            <Text style={{ fontSize: 16, color: '#B45309', lineHeight: 1.4 }}>边界：私有生僻领域里凭空生成的术语可能把搜索方向引歪。</Text>
+        </Box>
+        <Box style={{ background: '#EAF4F1', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0F766E' }}>指代消解与排序指令</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.45 }}>指代消解还原完整检索问句；极值排序输出 JSON 指令交程序执行。</Text>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 640, top: 140, width: 580, height: 300, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 8, justifyContent: 'center', alignItems: 'center' }}>
+        <Image src="assets/4_4_2.png" style={{ width: 540, height: 284, objectFit: 'contain' }} />
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 640, top: 454, width: 580, height: 198, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 8 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#12303A' }}>查询路由：选数据源、组件与模板</Text>
+        <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.45 }}>逻辑路由用 LLM 意图识别输出决策标签，语义理解强但多一次推理延迟；语义路由把路由描述编码成向量、比余弦相似度，毫秒级且成本极低，但依赖描述区分度。</Text>
+        <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.4 }}>典型分流：产品文档向量库 / SQL 数据库 / 企业知识图谱 / FAQ 快路径 / Agent 复杂路径。</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 674 }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>16 / 23</Text>
+    </Box>
+</Slide>

@@ -1,0 +1,9 @@
+[
+  {
+    "slug": "01-rag",
+    "topic": "RAG 学习手记",
+    "summary": "从向量嵌入到混合检索，理解检索增强生成的原理与评估方法。",
+    "logo": "assets/logo.png",
+    "glossary": "content/concepts.md"
+  }
+]

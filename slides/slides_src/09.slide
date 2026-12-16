@@ -1,0 +1,58 @@
+<Slide
+    notes={`[10:10-11:50]
+• 静态一词一义 → BERT 双向上下文动态表示
+• MLM 学词元语境，NSP 学句间关系（后被质疑）
+• InfoNCE 拉近正例推远负例，τ 小则放大差距
+互动：为什么难负例比随机负例更值钱？
+→ 过渡：相似度到底在量什么`}
+    style={{ width: '1280px', height: '720px', background: '#F7FAF9', padding: '60px', fontFamily: 'Microsoft YaHei', position: 'relative' }}
+>
+    <Box style={{ position: 'absolute', left: 60, top: 30 }}>
+        <Text style={{ fontSize: 14, color: '#0F766E', letterSpacing: 1 }}>CH.03 / 索引构建</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 60, width: 1160 }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#12303A', lineHeight: 1.2 }}>嵌入演化与训练：从查表到对比学习</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 116, width: 1160, height: 1, background: '#D9E6E2' }} />
+
+    <Box style={{ position: 'absolute', left: 60, top: 140, width: 1160, height: 114, flexDirection: 'row', gap: 14 }}>
+        <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 14, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0F766E' }}>Word2Vec / GloVe</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.4 }}>静态词嵌入：局部窗口或全局共现矩阵；国王 − 男人 + 女人 ≈ 王后，但一词一义。</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#EAF4F1', borderRadius: 8, padding: 14, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0F766E' }}>BERT / Sentence-BERT</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.4 }}>自注意力双向编码，「笔记本没电」与「笔记本写满」自然区分；再聚合成句向量。</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#D9F0E8', borderRadius: 8, padding: 14, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0F766E' }}>RAG 的新要求</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.4 }}>问答相关性对齐（问题→答案而非同义改写）、领域自适应、多粒度多模态、混合表示。</Text>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 60, top: 262, width: 560, height: 390, flexDirection: 'column', gap: 14 }}>
+        <Box style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 8, height: 212, justifyContent: 'center', alignItems: 'center' }}>
+            <Image src="assets/3_1_1.png" style={{ width: 544, height: 196, objectFit: 'contain' }} />
+        </Box>
+        <Box style={{ background: '#EAF4F1', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 8 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0F766E' }}>两个预训练任务</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.5 }}>MLM 遮盖约 15% 词元，靠左右双向上下文还原；NSP 判断句 A 与 B 是否相邻。随机负例仅靠主题差异即可区分，RoBERTa 后多移除 NSP。</Text>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 640, top: 262, width: 580, height: 390, flexDirection: 'column', gap: 14 }}>
+        <Box style={{ background: '#0B3B36', borderRadius: 8, padding: 18, flexDirection: 'column', gap: 8 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#FFFFFF' }}>InfoNCE 对比损失</Text>
+            <Text style={{ fontSize: 20, color: '#FFFFFF', lineHeight: 1.4 }}>L = -log exp(s(q,d+)/τ) / [ exp(s(q,d+)/τ) + Σ exp(s(q,d-)/τ) ]</Text>
+            <Text style={{ fontSize: 16, color: '#A8D8CE', lineHeight: 1.4 }}>τ 小（常取 0.05）时，1/τ 放大正负例的微小差距，对高分负例施加更强推远梯度。</Text>
+        </Box>
+        <Box style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 8 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#B45309' }}>难负例决定上限</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.5 }}>查询「笔记本充电指示灯为什么不亮」：纸质笔记本是普通负例；「屏幕亮度调节与节能模式」主题相近却不回答充电故障，才是难负例。</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.4 }}>同时警惕假负例：混入真能回答的段落，会错误推远有用资料。</Text>
+        </Box>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 674 }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>09 / 23</Text>
+    </Box>
+</Slide>

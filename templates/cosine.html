@@ -1,0 +1,25 @@
+<figure class="vectors">
+  <div class="vector-view">
+    <svg viewBox="0 0 310 282" role="img" aria-label="二维单位向量。甲在 0.8、0.6，乙在 0.6、0.8，绿色箭头是查询向量。">
+      <defs>
+        <marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#42b883"/></marker>
+      </defs>
+      <g fill="none" stroke="currentColor" stroke-width="1" opacity=".4">
+        <path d="M37 20V246H268 M37 46 A200 200 0 0 1 237 246"/>
+        <path d="M37 86H157V246 M37 126H197V246" stroke-dasharray="4 4"/>
+      </g>
+      <path d="M37 246L197 126 M37 246L157 86" stroke="currentColor" stroke-width="2" fill="none"/>
+      <g fill="currentColor"><circle cx="197" cy="126" r="4"/><circle cx="157" cy="86" r="4"/>
+        <text x="207" y="123">甲</text><text x="158" y="73">乙</text><text x="19" y="262">0</text>
+        <text x="19" y="50">1</text><text x="233" y="265">1</text><text x="275" y="250">x</text><text x="32" y="15">y</text>
+      </g>
+      <line id="query-line" x1="37" y1="246" x2="237" y2="246" stroke="#42b883" stroke-width="3" marker-end="url(#tip)"/>
+    </svg>
+    <div>
+      <label for="query-vector">查询向量 q</label>
+      <select id="query-vector"><option value="0">(1, 0)</option><option value="1">(0, 1)</option></select>
+      <p aria-live="polite" id="similarity">甲为 0.8，乙为 0.6。甲排第一。</p>
+    </div>
+  </div>
+  <figcaption>图 3-1　绿色箭头为查询向量。方向不同，离它最近的向量也可能不同。</figcaption>
+</figure>

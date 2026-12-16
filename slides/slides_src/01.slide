@@ -1,0 +1,36 @@
+<Slide
+    notes={`[00:00-00:20]
+• 开卷考试：内在参数化知识 + 外部非参数化知识
+• 今天只讲原理与取舍，不讲环境配置
+→ 过渡：先给全场一张六章地图`}
+    style={{
+        width: '1280px', height: '720px',
+        background: '#0B3B36',
+        padding: '60px',
+        fontFamily: 'Microsoft YaHei',
+        position: 'relative',
+        flexDirection: 'column',
+        justifyContent: 'center',
+    }}
+>
+    <Box style={{ position: 'absolute', left: 60, top: 60, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 10, height: 10, borderRadius: 5, background: '#10B981' }} />
+        <Text style={{ fontSize: 16, color: '#8FD3C6', letterSpacing: 2, fontFamily: 'Microsoft YaHei' }}>
+            RAG · PRINCIPLES &amp; ENGINEERING TRADE-OFFS
+        </Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 60, top: 214, width: 840, flexDirection: 'column', gap: 30 }}>
+        <Text style={{ fontSize: 64, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.2, fontFamily: 'Microsoft YaHei' }}>
+            深入浅出 RAG 检索增强生成
+        </Text>
+        <Box style={{ width: 96, height: 3, background: '#10B981', borderRadius: 2 }} />
+        <Text style={{ fontSize: 22, color: '#A8D8CE', lineHeight: 1.5, fontFamily: 'Microsoft YaHei' }}>
+            从知识入库表示、高效精准召回，到可控生成与科学评估
+        </Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', right: 76, top: 432, width: 240, height: 160, justifyContent: 'center', alignItems: 'center' }}>
+        <Image src="assets/logo.png" style={{ width: 240, height: 160, objectFit: 'contain' }} />
+    </Box>
+</Slide>

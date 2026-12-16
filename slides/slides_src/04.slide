@@ -1,0 +1,28 @@
+<Slide
+    notes={`[03:00-04:20]
+• Naive 只是索引→检索→生成的线性流程
+• Advanced 把优化放在检索前与检索后
+• Modular 用路由、融合与调度编排模块
+互动：复杂度上去了，归因难度怎么变？
+→ 过渡：那什么时候根本不该用 RAG`}
+    style={{ width: '1280px', height: '720px', background: '#F7FAF9', padding: '60px', fontFamily: 'Microsoft YaHei', position: 'relative' }}
+>
+    <Box style={{ position: 'absolute', left: 60, top: 30 }}>
+        <Text style={{ fontSize: 14, color: '#0F766E', letterSpacing: 1 }}>CH.01 / 解锁 RAG</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 60, width: 1160 }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#12303A', lineHeight: 1.2 }}>技术演进：从线性流水线到可编排模块</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 116, width: 1160, height: 1, background: '#D9E6E2' }} />
+
+    <Box style={{ position: 'absolute', left: 140, top: 140, width: 1000, height: 463, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 10, justifyContent: 'center', alignItems: 'center' }}>
+        <Image src="assets/tpl_evolution.png" style={{ width: 980, height: 443, objectFit: 'contain' }} />
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 60, top: 612, width: 1160, height: 44, background: '#0B3B36', borderRadius: 8, padding: 10, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 16, color: '#FFFFFF', lineHeight: 1.4 }}>演进主线：离线索引 → 检索前后优化（Query Rewrite / Rerank）→ 动态路由、多路融合与自适应调度</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 674 }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>04 / 23</Text>
+    </Box>
+</Slide>

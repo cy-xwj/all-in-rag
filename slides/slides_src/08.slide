@@ -1,0 +1,58 @@
+<Slide
+    notes={`[08:40-10:10]
+• 形式边界 → 语义边界 → 结构边界，代价依次上升
+• 递归分块靠分隔符层次，中文要补全角标点
+• 语义分块用相邻句余弦距离低谷找断点
+互动：主题多变的访谈实录该选哪种？
+→ 过渡：切好的块要变成可比较的向量`}
+    style={{ width: '1280px', height: '720px', background: '#F7FAF9', padding: '60px', fontFamily: 'Microsoft YaHei', position: 'relative' }}
+>
+    <Box style={{ position: 'absolute', left: 60, top: 30 }}>
+        <Text style={{ fontSize: 14, color: '#0F766E', letterSpacing: 1 }}>CH.02 / 数据准备</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 60, width: 1160 }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#12303A', lineHeight: 1.2 }}>五类分块策略：边界越懂语义，成本越高</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 116, width: 1160, height: 1, background: '#D9E6E2' }} />
+
+    <Box style={{ position: 'absolute', left: 60, top: 140, width: 700, height: 260, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 8, justifyContent: 'center', alignItems: 'center' }}>
+        <Image src="assets/tpl_chunking.png" style={{ width: 636, height: 244, objectFit: 'contain' }} />
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 60, top: 412, width: 700, height: 104, background: '#0B3B36', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 8 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#FFFFFF' }}>Δ_i = 1 - cos(v_i, v_i+1)</Text>
+        <Text style={{ fontSize: 16, color: '#A8D8CE', lineHeight: 1.4 }}>相邻句窗口的语义跳跃；超出动态阈值处判为断点，再按断点合并成块。</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 60, top: 528, width: 700, height: 124, background: '#EAF4F1', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 6 }}>
+        <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0F766E' }}>四种断点判据</Text>
+        <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.4 }}>百分位 P95 · 标准差 3σ · 四分位 1.5 IQR · 梯度拐点（法律 / 医疗文档）。</Text>
+        <Text style={{ fontSize: 16, color: '#B45309', lineHeight: 1.4 }}>代价：全句窗口预编码成本高、块长波动大，需最小 / 最大长度约束。</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 780, top: 140, width: 440, height: 512, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 10 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#12303A' }}>五种策略的取舍</Text>
+        <Box style={{ flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 16, color: '#0F766E', fontWeight: 'bold' }}>① 固定大小</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.45 }}>L=500、O=100 时步长 400，索引量膨胀 1.25 倍；遇超长段落无力，易语义腰斩。</Text>
+        </Box>
+        <Box style={{ height: 1, background: '#E2E8F0' }} />
+        <Box style={{ flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 16, color: '#0F766E', fontWeight: 'bold' }}>② 递归字符</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.45 }}>分隔符层次：段落 → 行 → 空格 → 字符；中文需补全角逗号、顿号、句号。</Text>
+        </Box>
+        <Box style={{ height: 1, background: '#E2E8F0' }} />
+        <Box style={{ flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 16, color: '#0F766E', fontWeight: 'bold' }}>③ 语义分块</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.45 }}>块内主题高度内聚，能减少主题稀释；buffer_size 局部窗口缓解短句缺语境。</Text>
+        </Box>
+        <Box style={{ height: 1, background: '#E2E8F0' }} />
+        <Box style={{ flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 16, color: '#0F766E', fontWeight: 'bold' }}>④ 文档结构 / ⑤ 代码与表格</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.45 }}>按标题树分组并注入路径元数据，超长章节再递归细分；代码沿类 / 函数边界切，表格保留表头。</Text>
+        </Box>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 674 }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>08 / 23</Text>
+    </Box>
+</Slide>

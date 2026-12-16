@@ -1,0 +1,47 @@
+<Slide
+    notes={`[19:20-21:00]
+• 自查询把自然语言拆成查询串 + 元数据过滤器
+• 「最短」是全局极值排序，谓词过滤表达不了
+• Text2SQL 检索的是表结构知识，数字由引擎算
+互动：JOIN 后 300 元为什么变 900 元？
+→ 过渡：查询本身也能被改写和分发`}
+    style={{ width: '1280px', height: '720px', background: '#F7FAF9', padding: '60px', fontFamily: 'Microsoft YaHei', position: 'relative' }}
+>
+    <Box style={{ position: 'absolute', left: 60, top: 30 }}>
+        <Text style={{ fontSize: 14, color: '#0F766E', letterSpacing: 1 }}>CH.04 / 检索优化</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 60, width: 1160 }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#12303A', lineHeight: 1.2 }}>查询构建：把自然语言翻成结构化条件</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 116, width: 1160, height: 1, background: '#D9E6E2' }} />
+
+    <Box style={{ position: 'absolute', left: 60, top: 140, width: 700, height: 240, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 8 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#12303A' }}>Text2SQL 的三个工程挑战</Text>
+        <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.5 }}>幻觉：虚构不存在的表名或字段名，SQL 直接报错；Schema 注入（DDL + 字段业务描述 + Q-SQL 示例）与错误反思修复是四层递进策略。</Text>
+        <Text style={{ fontSize: 16, color: '#B45309', lineHeight: 1.5 }}>关联粒度：订单主表一行一笔订单、明细表一行一种商品；一笔 300 元订单有三行明细，直接 JOIN 求和会把总额放大 3 倍变 900 元，而数据库不会报语法错。</Text>
+        <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.5 }}>口径歧义：「销售冠军」按笔数还是净额、「上个月」按下单还是支付时间，都不在列名里；执行前还需 LIMIT 上限与只读权限。</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 60, top: 384, width: 700, height: 208, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 8, justifyContent: 'center', alignItems: 'center' }}>
+        <Image src="assets/4_3_1.png" style={{ width: 684, height: 192, objectFit: 'contain' }} />
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 780, top: 140, width: 440, height: 246, background: '#EAF4F1', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 8 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0F766E' }}>Self-Query 元数据过滤</Text>
+        <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.5 }}>把「2022 年发布的机器学习论文」拆成查询串「机器学习的论文」+ 过滤条件 year == 2022；字段描述蓝图（AttributeInfo）决定模型能否写对规则。</Text>
+        <Text style={{ fontSize: 16, color: '#B45309', lineHeight: 1.4 }}>边界：「时间最短的视频」是全局极值排序 ORDER BY length ASC LIMIT 1，谓词过滤无法表达，会退化成 limit=1 的错误结果。</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 780, top: 400, width: 440, height: 200, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 8 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0F766E' }}>Text-to-Cypher 图谱跳查</Text>
+        <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.5 }}>按图谱模式把问题翻成 Cypher，用括号与箭头匹配节点、有向关系和属性，例如查「与陈老师共同署名过同一篇论文的其他作者」。</Text>
+        <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.4 }}>结果由图谱引擎确定性返回，可再交 LLM 组织成自然语言。</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 780, top: 606, width: 440, height: 46, background: '#0B3B36', borderRadius: 8, padding: 10, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 16, color: '#FFFFFF', lineHeight: 1.4 }}>RAG 检索的是表结构知识，数字由引擎计算</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 674 }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>15 / 23</Text>
+    </Box>
+</Slide>

@@ -1,0 +1,39 @@
+<Slide
+    notes={`[24:20-25:40]
+• 传统 RAG 默认「检索结果总是相关」
+• 评估器打 Correct / Incorrect / Ambiguous 三档
+• Incorrect 时丢弃内部文档，重写查询转外部搜索
+互动：什么情况下应该让系统拒答？
+→ 过渡：证据齐了，看怎么把答案写规范`}
+    style={{ width: '1280px', height: '720px', background: '#F7FAF9', padding: '60px', fontFamily: 'Microsoft YaHei', position: 'relative' }}
+>
+    <Box style={{ position: 'absolute', left: 60, top: 30 }}>
+        <Text style={{ fontSize: 14, color: '#0F766E', letterSpacing: 1 }}>CH.04 / 检索优化</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 60, width: 1160 }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#12303A', lineHeight: 1.2 }}>CRAG：给检索结果加一道自检与回退</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 116, width: 1160, height: 1, background: '#D9E6E2' }} />
+
+    <Box style={{ position: 'absolute', left: 140, top: 140, width: 1000, height: 356, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 10, justifyContent: 'center', alignItems: 'center' }}>
+        <Image src="assets/tpl_crag.png" style={{ width: 950, height: 336, objectFit: 'contain' }} />
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 60, top: 512, width: 1160, height: 140, flexDirection: 'row', gap: 14 }}>
+        <Box style={{ flex: 1, background: '#EAF4F1', borderRadius: 8, padding: 14, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0F766E' }}>Retrieve → Assess → Act</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.45 }}>检索评估器判定候选相关性，打破「召回必然可靠」的隐含前提；常借支持条件分支与循环的状态图编排实现。</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#D9F0E8', borderRadius: 8, padding: 14, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0F766E' }}>Correct / Ambiguous</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.45 }}>Correct：分解—筛选—重组的知识精炼，剔除无关句子；Ambiguous：保留内部精炼信息，同时用原查询触发外部搜索补充。</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#0B3B36', borderRadius: 8, padding: 14, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#FFFFFF' }}>Incorrect</Text>
+            <Text style={{ fontSize: 16, color: '#A8D8CE', lineHeight: 1.45 }}>判定内部库无法回答，丢弃有毒上下文；先查询重写成更适合搜索引擎的表达，再触发外部 Web 搜索获取可靠知识。</Text>
+        </Box>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 674 }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>18 / 23</Text>
+    </Box>
+</Slide>

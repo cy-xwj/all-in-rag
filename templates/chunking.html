@@ -1,0 +1,52 @@
+<figure class="concept-figure arch-diagram">
+  <svg viewBox="0 0 680 278" role="img" aria-label="四种基础文本分块策略对比：固定大小分块按预算切分并保留重叠；递归字符分块优先沿段落和句子边界细分；语义分块在余弦距离突增的断点切分；结构分块沿标题层级切分并注入路径元数据">
+    <text x="16" y="24" fill="var(--deep-green)" font-size="13" font-weight="600">同一份原文在不同策略下的切分边界示意</text>
+    <!-- 1. Fixed size -->
+    <text x="16" y="54" fill="var(--ink)" font-size="12.5" font-weight="600">固定大小（带重叠）</text>
+    <rect x="165" y="38" width="175" height="24" rx="4" fill="var(--tint)" stroke="var(--line)"/>
+    <rect x="310" y="38" width="175" height="24" rx="4" fill="var(--selected)" stroke="var(--theme-color)" fill-opacity=".85"/>
+    <rect x="455" y="38" width="175" height="24" rx="4" fill="var(--tint)" stroke="var(--line)"/>
+    <rect x="310" y="38" width="30" height="24" fill="var(--theme-color)" fill-opacity=".28"/>
+    <rect x="455" y="38" width="30" height="24" fill="var(--theme-color)" fill-opacity=".28"/>
+    <text x="325" y="75" text-anchor="middle" fill="var(--deep-green)" font-size="10.5">重叠窗口 O</text>
+    <text x="540" y="54" text-anchor="middle" fill="var(--muted)" font-size="11">可能切在句子中间</text>
+
+    <!-- 2. Recursive -->
+    <text x="16" y="108" fill="var(--ink)" font-size="12.5" font-weight="600">递归字符分块</text>
+    <rect x="165" y="92" width="142" height="24" rx="4" fill="var(--selected)" stroke="var(--theme-color)"/>
+    <text x="236" y="108" text-anchor="middle" fill="var(--deep-green)" font-size="11">段落 A（整段保留）</text>
+    <rect x="313" y="92" width="104" height="24" rx="4" fill="var(--tint)" stroke="var(--line)"/>
+    <text x="365" y="108" text-anchor="middle" fill="var(--ink)" font-size="11">超长段·前半句</text>
+    <rect x="423" y="92" width="110" height="24" rx="4" fill="var(--tint)" stroke="var(--line)"/>
+    <text x="478" y="108" text-anchor="middle" fill="var(--ink)" font-size="11">超长段·后半句</text>
+    <rect x="539" y="92" width="91" height="24" rx="4" fill="var(--selected)" stroke="var(--theme-color)"/>
+    <text x="584" y="108" text-anchor="middle" fill="var(--deep-green)" font-size="11">段落 C</text>
+    <text x="420" y="130" text-anchor="middle" fill="var(--muted)" font-size="10.5">仅超限部分逐级降维：段落 \n\n → 换行 \n → 句号 → 字符</text>
+
+    <!-- 3. Semantic -->
+    <text x="16" y="166" fill="var(--ink)" font-size="12.5" font-weight="600">语义分块（断点）</text>
+    <g font-size="10.5" text-anchor="middle" fill="var(--ink)">
+      <rect x="165" y="150" width="70" height="24" rx="3" fill="var(--tint)" stroke="var(--line)"/><text x="200" y="166">句1 主题甲</text>
+      <rect x="239" y="150" width="70" height="24" rx="3" fill="var(--tint)" stroke="var(--line)"/><text x="274" y="166">句2 主题甲</text>
+      <line x1="316" y1="143" x2="316" y2="181" stroke="#e5534b" stroke-width="2" stroke-dasharray="3 2"/>
+      <rect x="323" y="150" width="70" height="24" rx="3" fill="var(--selected)" stroke="var(--theme-color)"/><text x="358" y="166">句3 主题乙</text>
+      <rect x="397" y="150" width="70" height="24" rx="3" fill="var(--selected)" stroke="var(--theme-color)"/><text x="432" y="166">句4 主题乙</text>
+      <rect x="471" y="150" width="70" height="24" rx="3" fill="var(--selected)" stroke="var(--theme-color)"/><text x="506" y="166">句5 主题乙</text>
+      <line x1="548" y1="143" x2="548" y2="181" stroke="#e5534b" stroke-width="2" stroke-dasharray="3 2"/>
+      <rect x="555" y="150" width="75" height="24" rx="3" fill="var(--tint)" stroke="var(--line)"/><text x="592" y="166">句6 主题丙</text>
+    </g>
+    <text x="316" y="193" text-anchor="middle" fill="#e5534b" font-size="10.5">Δᵢ 超出阈值 → 语义断点</text>
+    <text x="548" y="193" text-anchor="middle" fill="#e5534b" font-size="10.5">语义断点</text>
+
+    <!-- 4. Structure -->
+    <text x="16" y="228" fill="var(--ink)" font-size="12.5" font-weight="600">文档结构分块</text>
+    <rect x="165" y="210" width="225" height="36" rx="4" fill="var(--selected)" stroke="var(--theme-color)"/>
+    <text x="277" y="226" text-anchor="middle" fill="var(--deep-green)" font-size="11" font-weight="600"># 第二章 / ## 2.1 规格</text>
+    <text x="277" y="241" text-anchor="middle" fill="var(--ink)" font-size="10.5">子块继承完整标题元数据</text>
+    <rect x="398" y="210" width="232" height="36" rx="4" fill="var(--tint)" stroke="var(--line)"/>
+    <text x="514" y="226" text-anchor="middle" fill="var(--deep-green)" font-size="11" font-weight="600"># 第二章 / ## 2.2 注意事项</text>
+    <text x="514" y="241" text-anchor="middle" fill="var(--ink)" font-size="10.5">与递归分块两阶段组合</text>
+    <text x="398" y="266" text-anchor="middle" fill="var(--muted)" font-size="11">结构决定“逻辑归属”，递归或语义规则控制“单块粒度”</text>
+  </svg>
+  <figcaption>图 2-3　四种基础分块策略分别依据长度预算、分隔符层次、语义距离变化或显式标题结构确定切分边界。</figcaption>
+</figure>

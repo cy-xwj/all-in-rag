@@ -1,0 +1,2210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>深入浅出 RAG 检索增强生成 | RAG 学习手记</title>
+  <meta name="description" content="从向量嵌入到混合检索，理解检索增强生成的原理与评估方法。">
+  <link rel="icon" href="assets/logo.png">
+  <link rel="stylesheet" href="assets/vendor/vue.css">
+  <link rel="stylesheet" href="assets/site.css">
+  <script>try { if (localStorage.getItem("rag-theme") === "dark") document.documentElement.classList.add("dark") } catch {}</script>
+  <script defer src="assets/reader.js"></script>
+</head>
+<body class="ready sticky">
+  <main>
+    <button class="sidebar-toggle" type="button" aria-controls="side" aria-label="目录开关" aria-expanded="true">
+      <span></span><span></span><span></span>
+    </button>
+    <button id="shade" aria-label="关闭目录" tabindex="-1" type="button"></button>
+    <aside class="sidebar" id="side" aria-label="学习目录">
+      <div class="search" role="search">
+        <input type="search" aria-label="搜索笔记" placeholder="🔍 搜索" autocomplete="off" maxlength="100">
+        <div class="hits" hidden></div>
+      </div>
+      <h1 class="app-name"><a href="#/" aria-label="回到首页"><img src="assets/logo.png" alt="RAG Notes"></a></h1>
+      <nav class="sidebar-nav" aria-label="章节导航">
+        <button class="sidebar-toggle-btn" type="button" aria-pressed="false">☀️ Switch to Dark</button>
+        <ul><li>目录
+          <ul><li>第一章 解锁 RAG<ul><li><a href="#/chapter1/01" data-section="/chapter1/01">第一节 RAG 简介</a></li><li><a href="#/chapter1/02" data-section="/chapter1/02">第二节 准备工作</a></li><li><a href="#/chapter1/03" data-section="/chapter1/03">第三节 四步构建 RAG</a></li></ul></li><li>第二章 数据准备<ul><li><a href="#/chapter2/01" data-section="/chapter2/01">第一节 数据加载</a></li><li><a href="#/chapter2/02" data-section="/chapter2/02">第二节 文本分块</a></li></ul></li><li>第三章 索引构建<ul><li><a href="#/chapter3/01" data-section="/chapter3/01">第一节 向量嵌入</a></li><li><a href="#/chapter3/02" data-section="/chapter3/02">第二节 多模态嵌入</a></li><li><a href="#/chapter3/03" data-section="/chapter3/03">第三节 向量数据库</a></li><li><a href="#/chapter3/04" data-section="/chapter3/04">第四节 Milvus 核心原理</a></li><li><a href="#/chapter3/05" data-section="/chapter3/05">第五节 索引优化</a></li></ul></li><li>第四章 检索优化<ul><li><a href="#/chapter4/01" data-section="/chapter4/01">第一节 混合检索</a></li><li><a href="#/chapter4/02" data-section="/chapter4/02">第二节 查询构建</a></li><li><a href="#/chapter4/03" data-section="/chapter4/03">第三节 Text2SQL</a></li><li><a href="#/chapter4/04" data-section="/chapter4/04">第四节 查询重构与分发</a></li><li><a href="#/chapter4/05" data-section="/chapter4/05">第五节 检索进阶技术</a></li></ul></li><li>第五章 生成集成<ul><li><a href="#/chapter5/01" data-section="/chapter5/01">第一节 格式化生成</a></li></ul></li><li>第六章 RAG 系统评估<ul><li><a href="#/chapter6/01" data-section="/chapter6/01">第一节 评估介绍</a></li><li><a href="#/chapter6/02" data-section="/chapter6/02">第二节 评估工具</a></li></ul></li></ul>
+        </li></ul>
+        <ul class="resource-list"><li>阅读资料<ul>
+          <li><a href="#/?id=terms">易混概念速查</a></li><li><a href="content/concepts.md" download>下载概念速查表</a></li>
+          <li><a href="content/01-rag.md" download>下载 Markdown 原文</a></li>
+        </ul></li></ul>
+        
+      </nav>
+    </aside>
+    <nav class="app-nav" aria-label="阅读设置">
+      <select aria-label="阅读方式" id="view"><option value="section">分节阅读</option><option value="all">全文阅读</option></select>
+    </nav>
+    <section class="content">
+      <article class="markdown-section" id="main" data-name="深入浅出 RAG 检索增强生成">
+        <div class="count" aria-label="字数与预计阅读时间"></div>
+        <div class="home" data-route="/" data-title="深入浅出 RAG 检索增强生成">
+          <h1 id="top"><a class="anchor" href="#/"><span>深入浅出 RAG 检索增强生成</span></a></h1>
+          <div class="brand-area">
+            <a href="#/chapter1/01" title="阅读第一节"><img class="main-logo" src="assets/logo.png" alt="RAG Notes" width="1536" height="1024"></a>
+            <h2>🔍 检索增强生成（RAG）学习手记</h2>
+            <p><em>从向量嵌入到混合检索，理解检索增强生成的原理与评估方法。</em></p>
+            <div class="badges"><span class="badge red"><span>章节</span><b>6 章</b></span><span class="badge aqua"><span>学习笔记</span><b>18 节</b></span><span class="badge teal"><span>概念图解</span><b>40 幅</b></span></div>
+            <div class="badges actions"><a class="badge green" href="#/chapter1/01"><span>📖 分节阅读</span><b>第一节</b></a><a class="badge blue" href="#/all"><span>📄 完整笔记</span><b>阅读全文</b></a><a class="badge violet" href="#/?id=terms"><span>📚 概念速查</span><b>易混辨析</b></a></div>
+            <div class="features"><table aria-label="学习内容"><tbody><tr>
+              <td>🎯 <strong>RAG 基础</strong><br>原理与技术演进</td>
+              <td>🧩 <strong>数据与索引</strong><br>文本分块与嵌入</td>
+              <td>🔍 <strong>检索优化</strong><br>查询、融合与重排</td>
+              <td>📊 <strong>生成与评估</strong><br>输出约束与指标</td>
+            </tr></tbody></table></div>
+          </div>
+          <h2 id="intro"><a class="anchor" href="#/?id=intro"><span>写在前面</span></a></h2>
+          <p>大语言模型能流畅回答常识问题，也能辅助编写代码，但面对企业内部最新修订的文档、私有业务数据或实时变化的信息时，却常常显得“知其然不知其所以然”，甚至一本正经地胡说八道。</p>
+<p><strong>检索增强生成</strong>（Retrieval-Augmented Generation，RAG）正是为了解决这一核心矛盾而生的技术范式：它让模型既能调用训练过程中学到的内在知识，又能在生成回答前动态翻阅外部知识库，将两者结合起来组织有理有据的回答。</p>
+<p>本篇直接依据《All-in-RAG》前六章原教程的知识结构、讲解脉络与核心案例系统整理而成，保留核心概念、技术原理、数学公式、算法机制与思考辨析，弱化了本地环境配置、命令行操作与大段完整工程代码，帮助具有一定编程基础、了解大模型但尚未系统学习过 RAG 的研发同学建立完整知识体系。</p>
+
+          <h2 id="series"><a class="anchor" href="#/?id=series"><span>内容大纲</span></a></h2>
+          <h3>第一章 解锁 RAG</h3><ul><li><a href="#/chapter1/01" data-section="/chapter1/01">第一节 RAG 简介</a></li><li><a href="#/chapter1/02" data-section="/chapter1/02">第二节 准备工作</a></li><li><a href="#/chapter1/03" data-section="/chapter1/03">第三节 四步构建 RAG</a></li></ul>
+<h3>第二章 数据准备</h3><ul><li><a href="#/chapter2/01" data-section="/chapter2/01">第一节 数据加载</a></li><li><a href="#/chapter2/02" data-section="/chapter2/02">第二节 文本分块</a></li></ul>
+<h3>第三章 索引构建</h3><ul><li><a href="#/chapter3/01" data-section="/chapter3/01">第一节 向量嵌入</a></li><li><a href="#/chapter3/02" data-section="/chapter3/02">第二节 多模态嵌入</a></li><li><a href="#/chapter3/03" data-section="/chapter3/03">第三节 向量数据库</a></li><li><a href="#/chapter3/04" data-section="/chapter3/04">第四节 Milvus 核心原理</a></li><li><a href="#/chapter3/05" data-section="/chapter3/05">第五节 索引优化</a></li></ul>
+<h3>第四章 检索优化</h3><ul><li><a href="#/chapter4/01" data-section="/chapter4/01">第一节 混合检索</a></li><li><a href="#/chapter4/02" data-section="/chapter4/02">第二节 查询构建</a></li><li><a href="#/chapter4/03" data-section="/chapter4/03">第三节 Text2SQL</a></li><li><a href="#/chapter4/04" data-section="/chapter4/04">第四节 查询重构与分发</a></li><li><a href="#/chapter4/05" data-section="/chapter4/05">第五节 检索进阶技术</a></li></ul>
+<h3>第五章 生成集成</h3><ul><li><a href="#/chapter5/01" data-section="/chapter5/01">第一节 格式化生成</a></li></ul>
+<h3>第六章 RAG 系统评估</h3><ul><li><a href="#/chapter6/01" data-section="/chapter6/01">第一节 评估介绍</a></li><li><a href="#/chapter6/02" data-section="/chapter6/02">第二节 评估工具</a></li></ul>
+          <h2 id="terms"><a class="anchor" href="#/?id=terms"><span>RAG 概念速查</span></a></h2><div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>容易混淆的概念</th>
+<th>关键区别</th>
+<th>详细阅读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>参数化知识与非参数化记忆</td>
+<td>前者分布在模型参数中，后者可以通过检索单独取回与更新</td>
+<td><a href="#/chapter1/01?id=s1-2">RAG 简介</a></td>
+</tr>
+<tr>
+<td>RAG-Sequence 与 RAG-Token</td>
+<td>前者整句生成基于单篇文档加权，后者每生成一词均可切换文档权重</td>
+<td><a href="#/chapter1/01?id=s1-3">技术原理</a></td>
+</tr>
+<tr>
+<td>初级、高级与模块化 RAG</td>
+<td>关注基本问答路径、检索前后优化和模块间的动态组合</td>
+<td><a href="#/chapter1/01?id=s1-4">技术演进</a></td>
+</tr>
+<tr>
+<td>提示工程、RAG 与微调</td>
+<td>各自主要改变指令与示例、外部材料和可训练参数</td>
+<td><a href="#/chapter1/01?id=s1-6">技术选型</a></td>
+</tr>
+<tr>
+<td>嵌入、重排与生成模型</td>
+<td>产生可比较的表示、判断候选相关性、组织回答</td>
+<td><a href="#/chapter1/02?id=s2-1">模型分工</a></td>
+</tr>
+<tr>
+<td>文档元素与文本块</td>
+<td>元素对应原文结构，文本块决定检索时的内容单元</td>
+<td><a href="#/chapter2/01?id=s4-6">文档元素</a></td>
+</tr>
+<tr>
+<td>池化损失与中间迷失</td>
+<td>前者发生在嵌入阶段压缩信息，后者发生在生成阶段忽略长上下文中部证据</td>
+<td><a href="#/chapter2/02?id=s5-4">分块原理</a></td>
+</tr>
+<tr>
+<td>点积、余弦相似度与欧氏距离</td>
+<td>分别度量内积、方向接近程度和直线距离；单位向量下三者近邻排序一致</td>
+<td><a href="#/chapter3/01?id=s6-3">几何关系</a></td>
+</tr>
+<tr>
+<td>MLM、NSP 与对比学习</td>
+<td>预测被掩码的词元、判断两段文本是否相邻、通过正负例拉近相关样本</td>
+<td><a href="#/chapter3/01?id=s6-10">训练原理</a></td>
+</tr>
+<tr>
+<td>多模态与多向量</td>
+<td>前者描述信息载体形态，后者描述同一个对象在库中拥有的向量数量</td>
+<td><a href="#/chapter3/04?id=s9-6">图文路径</a></td>
+</tr>
+<tr>
+<td>向量数据库与 FAISS</td>
+<td>数据库负责持久管理、过滤与并发查询，FAISS 提供底层向量搜索与聚类索引</td>
+<td><a href="#/chapter3/03?id=s8-6">向量存储</a></td>
+</tr>
+<tr>
+<td>索引近邻召回率与检索 Recall@K</td>
+<td>前者衡量 ANN 近似精确最近邻的比率，后者衡量命中人工标注答案文档的比率</td>
+<td><a href="#/chapter3/03?id=s8-4">近邻原理</a></td>
+</tr>
+<tr>
+<td>IVF、HNSW 与 PQ</td>
+<td>分别通过聚类分桶缩小范围、分层图路由寻找近邻、子空间量化压缩存储</td>
+<td><a href="#/chapter3/04?id=s9-2">索引类型</a></td>
+</tr>
+<tr>
+<td>句子窗口与父子块</td>
+<td>分别按线性邻接位置和文档章节归属恢复语境</td>
+<td><a href="#/chapter3/05?id=s10-1">上下文扩展</a></td>
+</tr>
+<tr>
+<td>BM25 与密集检索</td>
+<td>前者利用词项统计与长度归一化，后者比较神经网络学习得到的语义向量</td>
+<td><a href="#/chapter4/01?id=s11-1">混合检索</a></td>
+</tr>
+<tr>
+<td>RRF 与加权融合</td>
+<td>一个只依赖各路名次倒数，另一个需先统一不同检索器的评分尺度</td>
+<td><a href="#/chapter4/01?id=s11-6">融合方法</a></td>
+</tr>
+<tr>
+<td>元数据过滤与图查询</td>
+<td>前者约束标量属性条件，后者匹配节点之间的有向关系路径</td>
+<td><a href="#/chapter4/02?id=s12-1">查询构建</a></td>
+</tr>
+<tr>
+<td>检索业务知识与执行统计查询</td>
+<td>检索帮助理解表结构与业务口径，统计数字来自数据库引擎对记录的计算</td>
+<td><a href="#/chapter4/03?id=s13-1">Text2SQL</a></td>
+</tr>
+<tr>
+<td>多查询、问题分解与路由</td>
+<td>同一问题换多角度问法、拆出独立子问题、按意图选择对应数据源</td>
+<td><a href="#/chapter4/04?id=s14-3">查询重构与分发</a></td>
+</tr>
+<tr>
+<td>双编码器、交叉编码器与 ColBERT</td>
+<td>分别侧重独立编码、联合交叉编码和词元级后期交互（MaxSim）</td>
+<td><a href="#/chapter4/05?id=s15-4">重排序</a></td>
+</tr>
+<tr>
+<td>上下文压缩与校正检索</td>
+<td>前者对已召回片段去噪精炼，后者在证据整体失效时重写并切换外部搜索</td>
+<td><a href="#/chapter4/05?id=s15-7">检索进阶</a></td>
+</tr>
+<tr>
+<td>Schema、输出解析与约束解码</td>
+<td>分别负责定义字段规范、生成后校验对象以及解码期掩码保证语法合法</td>
+<td><a href="#/chapter5/01?id=s16-7">格式化生成</a></td>
+</tr>
+<tr>
+<td>忠实度、相关性与事实正确性</td>
+<td>分别看材料能否支持、回答是否切题、结论是否符合核实后的客观事实</td>
+<td><a href="#/chapter6/01?id=s17-1">评估三元组</a></td>
+</tr>
+<tr>
+<td>Precision@K、Recall@K 与 F1</td>
+<td>前两者分母分别为返回数与真实相关数，F1 取两者的调和平均</td>
+<td><a href="#/chapter6/01?id=s17-7">检索指标</a></td>
+</tr>
+<tr>
+<td>MRR、MAP 与 nDCG@K</td>
+<td>分别只看首个命中位、考虑全部二元命中位置、支持多级相关性的折损增益</td>
+<td><a href="#/chapter6/01?id=s17-7">排序指标</a></td>
+</tr>
+<tr>
+<td>ROUGE、BLEU 与 METEOR</td>
+<td>关注参考文本覆盖、候选精确度与长度惩罚、词项对齐与碎片惩罚</td>
+<td><a href="#/chapter6/01?id=s17-8">响应评估</a></td>
+</tr>
+<tr>
+<td>Context Recall 与 Recall@K</td>
+<td>分别衡量参考答案所需事实的信息覆盖与已标注文档 ID 的标识覆盖</td>
+<td><a href="#/chapter6/02?id=s18-4">Ragas</a></td>
+</tr>
+</tbody>
+</table></div>
+
+        </div>
+        <section class="unit" data-route="/chapter1/01" data-chapter="第一章 解锁 RAG" data-title="第一节 RAG 简介"><h1><a class="anchor" href="#/chapter1/01"><span>第一节 RAG 简介</span></a></h1><h2>一、什么是 RAG？</h2>
+<h3>1.1 核心定义</h3>
+<p>从本质上讲，<strong>检索增强生成</strong>（Retrieval-Augmented Generation，RAG）是一种旨在解决大语言模型（Large Language Model，LLM）“知其然不知其所以然”问题的技术范式。它的核心是将模型内部学到的“<strong>参数化知识</strong>”（Parametric Knowledge，模型权重中固化的、模糊的“记忆”），与来自外部知识库的“<strong>非参数化知识</strong>”（Non-parametric Knowledge，精准、可随时更新的外部数据）相结合。</p>
+<p>其运作逻辑就是在 LLM 生成文本前，先通过检索机制从外部知识库中动态获取相关信息，并将这些“参考资料”融入生成过程，从而提升输出的准确性和时效性。在 2020 年 <a href="https://arxiv.org/abs/2005.11401">Lewis 等人的开创性论文</a>中，研究者将预训练生成模型与外部维基百科索引结合起来；而在今天的工程实践中，外部知识源可以是向量数据库、全文倒排索引、关系型数据库或知识图谱。</p>
+<blockquote>
+<p>💡 <strong>一句话总结</strong>：RAG 就是让 LLM 学会了“开卷考试”，它既能利用自己平时学到的知识，也能随时查阅外部资料。当然，书本目录是否清晰、页码是否翻对、模型是否看懂了页面上的限定条件，都会直接决定这场开卷考试的成绩。</p>
+</blockquote>
+<h3>1.2 技术原理</h3>
+<p>RAG 系统是如何实现“参数化知识”与“非参数化知识”结合的？如图 1-1 所示，其架构主要通过两个阶段完成：</p>
+<p><strong>（1）检索阶段：寻找“非参数化知识”</strong></p>
+<ul>
+<li><strong>知识向量化</strong>：<strong>嵌入模型</strong>（Embedding Model）充当了“连接器”的角色。在离线预处理阶段，它将外部知识库切分后的文档片段编码为向量索引（Index），存入<strong>向量数据库</strong>。</li>
+<li><strong>语义召回</strong>：当用户发起查询时，检索模块利用同一个嵌入模型将问题向量化，并通过<strong>相似度搜索</strong>（Similarity Search），从海量数据中精准锁定与问题最相关的 Top-K 个文档片段。</li>
+</ul>
+<p><strong>（2）生成阶段：融合两种知识</strong></p>
+<ul>
+<li><strong>上下文整合</strong>：<strong>生成模块</strong>接收检索阶段送来的相关文档片段以及用户的原始问题。</li>
+<li><strong>指令引导生成</strong>：该模块会遵循预设的 <strong>Prompt</strong> 指令，将上下文与问题有效整合，引导 LLM 进行可控的、有理有据的文本生成。</li>
+</ul>
+<figure class="wiki-figure"><img src="assets/images/1_1_1.svg" alt="图 1-1 RAG 双阶段架构示意图" loading="lazy"><figcaption>图 1-1 RAG 双阶段架构示意图</figcaption></figure>
+<p><strong>从条件概率理解“增强”：</strong> 设用户问题为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi></mrow></math></span>，检索到的外部资料为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>z</mi></mrow></math></span>，已生成的前文词元序列为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mrow><mo>&#x0003C;</mo><mi>t</mi></mrow></msub></mrow></math></span>，模型参数为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B8;</mi></mrow></math></span>。普通大模型的条件生成可简写为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>y</mi><mi>t</mi></msub><mo>&#x02223;</mo><mi>x</mi><mo>&#x0002C;</mo><msub><mi>y</mi><mrow><mo>&#x0003C;</mo><mi>t</mi></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span>；而在引入检索结果后，常见的提示注入式 RAG 变为：</p>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>P</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>y</mi><mi>t</mi></msub><mo>&#x02223;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>z</mi><mo>&#x0002C;</mo><msub><mi>y</mi><mrow><mo>&#x0003C;</mo><mi>t</mi></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></math>
+</div>
+<p>在模型参数 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B8;</mi></mrow></math></span> 保持不变的情况下，多出来的条件 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>z</mi></mrow></math></span> 改变了每一步预测词元的概率分布。Lewis 等人的原始论文还进一步提出了按检索概率 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mi>&#x003B7;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo>&#x02223;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> 对多篇候选文档加权边缘化的两种形式：<strong>RAG-Sequence</strong>（整段回答基于同一篇候选文档计算概率后再对文档求和）与 <strong>RAG-Token</strong>（在生成每一个词元时均可动态切换所依赖的文档权重）。当代应用通常直接将多条相关片段组织进同一个上下文窗口，由自注意力机制统一分配关注度。</p>
+<h3>1.3 技术演进分类</h3>
+<p>RAG 的技术架构经历了从简单到复杂的演进，如图 1-2 所示，大致可分为三个阶段：</p>
+<figure class="wiki-figure"><img src="assets/images/1_1_2.png" alt="图 1-2 RAG 技术演进分类" loading="lazy"><figcaption>图 1-2 RAG 技术演进分类</figcaption></figure>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>初级 RAG（Naive RAG）</th>
+<th>高级 RAG（Advanced RAG）</th>
+<th>模块化 RAG（Modular RAG）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>流程</strong></td>
+<td><strong>离线：</strong> <code>索引</code>；<strong>在线：</strong> <code>检索 → 生成</code></td>
+<td><strong>离线：</strong> <code>索引</code>；<strong>在线：</strong> <code>检索前 → 检索 → 检索后 → 生成</code></td>
+<td>积木式可编排流程</td>
+</tr>
+<tr>
+<td><strong>特点</strong></td>
+<td>基础线性流程</td>
+<td>增加<strong>检索前后</strong>的优化步骤</td>
+<td>模块化、可组合、可动态调整</td>
+</tr>
+<tr>
+<td><strong>关键技术</strong></td>
+<td>基础向量检索</td>
+<td><strong>查询重写</strong>（Query Rewrite）、<strong>结果重排</strong>（Rerank）</td>
+<td><strong>动态路由</strong>（Routing）、<strong>查询转换</strong>（Query Transformation）、<strong>多路融合</strong>（Fusion）</td>
+</tr>
+<tr>
+<td><strong>局限性</strong></td>
+<td>效果不稳定，难以优化</td>
+<td>流程相对固定，优化点有限</td>
+<td>系统复杂性高，调试与归因难度增大</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>“离线”指提前完成的数据预处理工作（如索引构建）；“在线”指用户发起请求后的实时处理流程。</p>
+</blockquote>
+<h2>二、为什么要使用 RAG？</h2>
+<h3>2.1 技术选型：RAG vs. 微调</h3>
+<p>在选择具体的技术路径时，一个重要的考量是成本与效益的平衡。通常，我们应优先选择对模型改动最小、成本最低的方案，所以技术选型路径往往遵循的顺序是：<strong>提示词工程（Prompt Engineering） → 检索增强生成（RAG） → 微调（Fine-tuning）</strong>。</p>
+<p>我们可以从两个正交维度来理解这些技术的区别：<strong>横轴代表“LLM 优化”</strong>，即对模型本身进行多大程度的修改（提示工程和 RAG 完全不改变模型权重，而微调直接修改模型参数）；<strong>纵轴代表“上下文优化”</strong>，即对输入给模型的信息进行多大程度的增强（提示工程只是优化提问方式，而 RAG 通过引入外部知识库极大地丰富了上下文信息）。</p>
+<figure class="wiki-figure"><img src="assets/images/1_1_3.svg" alt="图 1-3 技术选型路径图：LLM 优化 vs. 上下文优化" loading="lazy"><figcaption>图 1-3 技术选型路径图：LLM 优化 vs. 上下文优化</figcaption></figure>
+<p>基于此，技术选型路径非常清晰：</p>
+<ul>
+<li><strong>先尝试提示工程</strong>：通过精心设计提示词来引导模型，适用于任务简单、模型已有相关知识的场景。</li>
+<li><strong>再选择 RAG</strong>：如果模型缺乏特定或实时知识而无法回答，则使用 RAG，通过外挂知识库为其提供上下文信息。</li>
+<li><strong>最后考虑微调</strong>：当目标是改变模型**“如何做”<strong>（行为 / 风格 / 格式）而不是</strong>“知道什么”**（知识）时，微调是最终且最合适的选择。例如，让模型学会严格遵循某种独特的输出格式、模仿特定人物的对话风格，或者将极其复杂的指令“蒸馏”进模型权重中。</li>
+</ul>
+<p>RAG 填补了通用模型与专业领域之间的鸿沟，它在解决大模型固有限制时尤其有效：</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>大模型固有问题</th>
+<th>RAG 的解决思路</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>静态知识局限</strong></td>
+<td>实时检索外部知识库，支持动态更新</td>
+</tr>
+<tr>
+<td><strong>幻觉（Hallucination）</strong></td>
+<td>基于检索内容生成，错误率显著降低</td>
+</tr>
+<tr>
+<td><strong>领域专业性不足</strong></td>
+<td>引入领域特定知识库（如医疗 / 法律 / 内部手册）</td>
+</tr>
+<tr>
+<td><strong>数据隐私风险</strong></td>
+<td>本地化部署知识库，避免敏感数据进入外部训练流程</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.2 关键优势</h3>
+<p><strong>（1）准确性与可信度的双重提升</strong></p>
+<p>RAG 最核心的价值在于突破了模型预训练知识的限制。它不仅能<strong>补充专业领域的知识盲区</strong>，还能通过提供具体的参考材料，有效<strong>抑制“一本正经胡说八道”的幻觉现象</strong>。研究还表明，RAG 生成的内容在<strong>具体性</strong>和<strong>多样性</strong>上也显著优于纯 LLM。更重要的是，RAG 具备<strong>可溯源性</strong>——每一条回答都能找到对应的原始文档出处，这种“有据可查”的特性极大提高了内容在法律、医疗等严肃场景下的可信度。</p>
+<p><strong>（2）时效性保障</strong></p>
+<p>在知识更新方面，RAG 解决了 LLM 固有的<strong>知识时滞问题</strong>（即模型不知道训练截止日期之后发生的事）。RAG 允许知识库独立于模型进行<strong>动态更新</strong>——新政策或新数据一旦入库，立刻就能被检索到。这种能力在论文中被称为**“索引热拔插”（Index Hot-swapping）**——就像给机器人换一张存储卡一样，瞬间切换其世界知识库，而无需重新训练模型，实现了知识的实时在线。</p>
+<p><strong>（3）显著的综合成本效益</strong></p>
+<p>从经济角度看，RAG 是一种高性价比的方案。首先，它<strong>避免了高频微调</strong>带来的巨额算力成本；其次，由于有了外部知识的强力辅助，我们在处理特定领域问题时，往往可以使用<strong>参数量更小的基础模型</strong>来达到类似的效果，从而直接降低了推理成本。这种架构也减少了试图将海量知识强行“塞入”模型权重中所需的计算资源消耗。</p>
+<p><strong>（4）灵活的模块化可扩展性</strong></p>
+<p>RAG 的架构具备极强的包容性，支持<strong>多源集成</strong>，无论是 PDF、Word 还是网页数据，都能统一构建进知识库中。同时，其<strong>模块化设计</strong>实现了检索与生成的解耦，这意味着我们可以独立优化检索组件（比如更换更好的 Embedding 模型），而不会影响到生成组件的稳定性，便于系统的长期迭代。</p>
+<h3>2.3 适用场景风险分级</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>风险等级</th>
+<th>典型场景</th>
+<th>RAG 适用性与机制要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>低风险</strong></td>
+<td>翻译 / 语法检查 / 辅助阅读</td>
+<td>高可靠性，标明出处方便核对</td>
+</tr>
+<tr>
+<td><strong>中风险</strong></td>
+<td>合同起草 / 法律咨询 / 产品规则</td>
+<td>需明确版本与适用范围，结合人工审核</td>
+</tr>
+<tr>
+<td><strong>高风险</strong></td>
+<td>证据分析 / 签证决策 / 医疗辅助</td>
+<td>需严格质量控制机制、不确定性提示与专业复核</td>
+</tr>
+</tbody>
+</table></div>
+<h2>三、如何理解与推进 RAG？</h2>
+<h3>3.1 基础工具链选择</h3>
+<p>构建 RAG 系统通常涉及几个关键环节的选型。在<strong>开发模式</strong>上，可以利用 <strong>LangChain</strong> 或 <strong>LlamaIndex</strong> 等成熟框架快速集成，也可以选择<strong>不依赖框架的原生开发</strong>，以获得对系统流程更精细的控制力。而在<strong>记忆载体</strong>（向量数据库）方面，既有 <strong>Milvus</strong>、<strong>Pinecone</strong> 等适合大规模数据的方案，也有 <strong>FAISS</strong>、<strong>Chroma</strong> 等轻量级或本地化的选择，需根据具体业务规模灵活决定。后期为了量化效果，还可以引入 <strong>Ragas</strong> 或 <strong>TruLens</strong> 等自动化<strong>评估工具</strong>。</p>
+<h3>3.2 四步构建最小可行系统（MVP）</h3>
+<ol>
+<li><strong>数据准备与清洗</strong>：这是系统的地基。需要将 PDF、Word 等多源异构数据标准化，并采用合理的<strong>分块策略</strong>（如按语义段落切分而非盲目固定字符数），避免信息在切割中支离破碎。</li>
+<li><strong>索引构建</strong>：将切分好的文本通过<strong>嵌入模型</strong>转化为向量，并存入数据库。可以在此阶段关联<strong>元数据</strong>（如来源、页码），这对后续的精确引用和过滤很有帮助。</li>
+<li><strong>检索策略优化</strong>：不要只依赖单一的向量搜索。可以采用<strong>混合检索</strong>（向量 + 关键词）等方式来提升召回率，并引入<strong>重排序</strong>模型对检索结果进行二次精选，确保 LLM 看到的都是精华。</li>
+<li><strong>生成与提示工程</strong>：最后，设计一套清晰的 <strong>Prompt 模板</strong>，引导 LLM 基于检索到的上下文回答用户问题，并明确要求模型“不知道就说不知道”，防止幻觉。</li>
+</ol>
+<h3>3.3 进阶与挑战</h3>
+<p>当基础的 RAG 系统搭建完成后，下一步的进阶之路便聚焦于如何评估、诊断并突破其固有的瓶颈：</p>
+<ul>
+<li><strong>评估维度与挑战</strong>：一套 RAG 系统的好坏不能仅凭感觉，业界通常会从<strong>检索相关性</strong>（找到的内容是否包含答案）和<strong>生成质量</strong>（细分语义准确性与词汇匹配度）进行量化评估。这也直接对应了 RAG 当前面临的主要挑战：一是<strong>检索依赖性</strong>（如果检索召回了错误信息，再强的 LLM 也会基于错误材料胡说八道）；二是对于需要跨多个文档综合分析的<strong>多跳推理</strong>（Multi-hop Reasoning）问题，基础架构普遍吃力。</li>
+<li><strong>优化方向与架构演进</strong>：在<strong>性能层面</strong>，可以通过<strong>索引分层</strong>（对高频数据启用缓存）和<strong>多模态扩展</strong>（支持图像/表格检索）来提升效率与能力边界；在<strong>架构层面</strong>，简单的线性流程正在被更复杂的<strong>设计模式</strong>取代，例如通过<strong>分支模式</strong>并行处理多路检索，或通过<strong>循环模式</strong>进行自我修正。</li>
+</ul>
+<h2>四、RAG 已死？长上下文会取代 RAG 吗？</h2>
+<p>随着大模型长上下文窗口能力的提升，社区中开始出现“RAG 已死”的声音。这一论调主要来自两个方面：一是认为长上下文已经能暴力“消化”海量文本，不再需要复杂的检索系统；二是批评 RAG 这个术语本身就过于宽泛，模糊了太多技术细节，反而阻碍了理解与优化。</p>
+<p>这些观点忽略了一个技术概念在演进过程中的普遍规律。正如我们可以轻易地为现代复杂的 RAG 系统起一个更精确的名字，比如**“大模型知识管理专家系统”（Large Language Model Knowledge Management Expert System，LKE）**——其中 <strong>L</strong> 代表大语言模型驱动力，<strong>K</strong> 寓意像知识管理员一样精准找到所需知识（检索），<strong>E</strong> 说明系统能像专家一样通过路由、分析、融合、修正等步骤最终给出答案（生成）——因为它早已超出了最初“检索-增强-生成”的简单范畴。但这种“换名游戏”恰恰说明了“RAG 已死”论的表面化。</p>
+<p>可以类比 <strong>Transformer</strong>。今天无论是以 GPT 为代表的 Decoder-only 还是以 BERT 为代表的 Encoder-only，我们都习惯称之为“基于 Transformer 架构”，尽管它们与最初论文中的完整形态差异巨大，但 Transformer 这个标签抓住了一次技术范式的核心飞跃。同理，<strong>RAG 的核心在于“将 LLM 的内在参数化知识与外部非参数化知识相结合”</strong>。此外，长上下文解决的是“单次能看多少（容量）”，而 RAG 解决的是“应该看哪几页（选择与组织）”，面对百万级文档的成本、首字延迟以及长文本中的注意力退化问题，两者是互补而非替代关系。</p>
+<p>只要“结合内在参数知识与外部记忆”这一需求不变，无论为其增加多少模块——查询转换、多路召回还是自我修正，它本质上依然是在 RAG 框架下的演进。我们要做的正是解构它的每一个模块，掌握这类解题思路的全貌。</p>
+<p><strong>延伸阅读</strong>　<a href="https://arxiv.org/abs/2005.11401">Lewis et al. (2020) RAG 原始论文</a>、<a href="https://arxiv.org/abs/2312.10997">Gao et al. (2023) RAG 综述</a> 与 <a href="https://arxiv.org/abs/2407.21059">Gao et al. (2024) Modular RAG</a>。</p>
+<hr />
+</section>
+<section class="unit" data-route="/chapter1/02" data-chapter="第一章 解锁 RAG" data-title="第二节 准备工作"><h1><a class="anchor" href="#/chapter1/02"><span>第二节 准备工作</span></a></h1><h2>一、RAG 系统中的模型分工</h2>
+<p>构建和运行一个 RAG 系统，在模型层面通常涉及三类职责不同的核心模型，它们分别服务于索引检索与生成阶段：</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>模型类别</th>
+<th>输入</th>
+<th>输出</th>
+<th>核心作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>嵌入模型</strong>（Embedding Model）</td>
+<td>文本片段或图像等对象</td>
+<td>固定维度的连续向量（或稀疏/多向量）</td>
+<td>作为“连接器”将文本映射到语义向量空间，支持海量资料的离线预编码与高效相似度初筛</td>
+</tr>
+<tr>
+<td><strong>重排模型</strong>（Reranker）</td>
+<td>用户问题与候选文档片段</td>
+<td>精确相关性得分或新排序</td>
+<td>对初筛召回的候选做更细粒度的语义交互打分，把最相关证据排到前列</td>
+</tr>
+<tr>
+<td><strong>生成模型</strong>（LLM）</td>
+<td>系统指令、问题与检索上下文</td>
+<td>自然语言回答或结构化数据</td>
+<td>综合参考资料与参数化推理能力，生成准确、有依据且格式可控的最终输出</td>
+</tr>
+</tbody>
+</table></div>
+<p>在工程服务形态上，<strong>模型本身</strong>（网络结构与权重）、<strong>模型服务</strong>（本地推理引擎或云端托管集群）与 <strong>API 协议</strong>（如兼容 OpenAI 标准的 <code>/chat/completions</code> 与 <code>/embeddings</code> 接口）是彼此解耦的。选择本地部署开源模型还是调用云端模型服务，主要取决于数据隐私合规要求、并发吞吐、延迟预算以及显存等硬件资源条件。</p>
+<h2>二、理解模型规格中的核心参数</h2>
+<p>在阅读各类大模型与嵌入模型参数时，有三个容易混淆的基础概念：</p>
+<ul>
+<li><strong>词元（Token）</strong>：模型处理文本的基本单位。一个 token 可能对应一个汉字、一个常见英文单词或一个子词片段。不同模型使用的分词器（Tokenizer）不同，同一句话统计出的 token 数量也不同。</li>
+<li><strong>最大输入长度（Max Sequence Length / Context Window）</strong>：模型单次能够读入的 token 数量上限。嵌入模型常见上限为 512 至 8192 token，超出部分通常会被截断；生成模型的上下文窗口则要大得多，但输入越长推理成本与延迟也越高。</li>
+<li><strong>向量维度（Embedding Dimension）</strong>：嵌入模型输出向量的坐标个数（如 384、768、1024 维）。它决定语义空间的表示容量以及向量数据库的存储开销，与输入文本的字符长度之间没有固定换算关系。</li>
+</ul>
+<h2>三、开发框架的定位：LangChain 与 LlamaIndex</h2>
+<p>在开发方式上，开发者既可以采用原生接口手写流程，也可以借助 <strong>LangChain</strong> 和 <strong>LlamaIndex</strong> 等主流框架加速集成：</p>
+<ul>
+<li><strong>LangChain</strong> 擅长通用大模型应用链路编排，通过统一接口连接文档加载器、文本分割器、向量存储、提示模板、大模型与输出解析器，并通过声明式的表达式语法（LCEL）串联各个组件。</li>
+<li><strong>LlamaIndex</strong> 围绕“数据索引与查询”构建了深度抽象，核心对象包括文档（<code>Document</code>）、节点（<code>Node</code>）、各类索引（如 <code>VectorStoreIndex</code>）、查询引擎（<code>QueryEngine</code>）与响应合成器，特别适合探索进阶检索与分层索引策略。</li>
+</ul>
+<hr />
+</section>
+<section class="unit" data-route="/chapter1/03" data-chapter="第一章 解锁 RAG" data-title="第三节 四步构建 RAG"><h1><a class="anchor" href="#/chapter1/03"><span>第三节 四步构建 RAG</span></a></h1><p>无论采用哪种开发框架或原生代码实现，一个最小可行（MVP）的 RAG 应用都可以拆解为首尾相连的四个步骤：<strong>数据准备</strong>、<strong>索引构建</strong>、<strong>查询与检索</strong>以及<strong>生成集成</strong>。前两步通常在离线入库时执行，后两步在用户每次提问时在线触发。</p>
+<h2>一、数据准备：加载与按结构切分</h2>
+<p>数据准备首先通过文档加载器（如 <code>TextLoader</code> 或 <code>SimpleDirectoryReader</code>）将原始 Markdown、PDF 等文件读入为包含正文内容和来源元数据的文档对象。</p>
+<p>随后需要执行<strong>文本分块（Chunking）</strong>，将长文档切分为大小可控的文本块。以常用的 <code>RecursiveCharacterTextSplitter</code> 为例，当使用默认参数初始化时，它并不按字符数盲目硬切，而是体现了清晰的语义保留逻辑：</p>
+<ul>
+<li><strong>默认分隔符优先级</strong>：按顺序依次尝试使用 <code>[&quot;\n\n&quot; (段落), &quot;\n&quot; (行), &quot; &quot; (空格), &quot;&quot;]</code>（字符）来递归分割文本，尽可能保持段落、句子和单词的完整性；</li>
+<li><strong>保留分隔符</strong>：默认情况下（<code>keep_separator=True</code>）分隔符本身会保留在切分后的文本块中，维持排版与句读线索；</li>
+<li><strong>块大小与重叠控制</strong>：基类默认设定如 <code>chunk_size=4000</code> 与 <code>chunk_overlap=200</code>（实际按模型窗口调整），既让文本块符合模型长度限制，又通过相邻块重叠减少跨边界的语义割裂。</li>
+</ul>
+<h2>二、索引构建：向量化与持久化映射</h2>
+<p>数据准备完成后，系统使用初始化好的嵌入模型（例如中文场景常用的 <code>BAAI/bge-small-zh-v1.5</code>）将所有文本块转换为向量表示，并写入向量存储（如内存型 <code>InMemoryVectorStore</code>、本地 <code>FAISS</code> 或生产级 <code>Milvus</code>）。</p>
+<p>这一步有两个基础工程要点：一是建议在编码时开启<strong>向量归一化</strong>（<code>normalize_embeddings=True</code>），使后续相似度比较不受向量长度差异干扰；二是向量存储不仅要保存数学向量，还必须维护向量与原始文本块内容及元数据的映射关系，否则检索命中后无法还原人类可读的原文。</p>
+<h2>三、查询与检索：语义召回与上下文拼接</h2>
+<p>索引构建完毕后，当用户提出问题（例如在强化学习文档中询问“文中举了哪些例子？”），检索阶段会执行两步核心操作：</p>
+<ol>
+<li><strong>同空间向量检索</strong>：使用离线建库时<strong>完全相同</strong>的嵌入模型将问题编码，调用 <code>similarity_search</code> 在索引中找出最相关的 Top-K（如 <code>k=3</code>）个文本块。</li>
+<li><strong>上下文合并</strong>：将检索到的多个文本块内容合并为一段完整的上下文字符串，交给生成模型参考。</li>
+</ol>
+<blockquote>
+<p>💡 <strong>工程细节</strong>：在拼接多个独立的检索文档块时，通常使用双换行符 <code>&quot;\n\n&quot;</code> 而不是单换行符 <code>&quot;\n&quot;</code> 来连接。这是因为双换行符在文本语料中代表段落的结束与新段落的开始，这种格式有助于 LLM 在语义上把每个检索块视为彼此独立的上下文证据来源，避免不同段落信息混淆在一起，从而更准确地利用它们生成回答。</p>
+</blockquote>
+<h2>四、生成集成：提示约束与低代码视角</h2>
+<p>最后一步是将检索到的上下文 <code>context</code> 与用户问题 <code>question</code> 填入结构化的提示词模板（<code>ChatPromptTemplate</code>），交给大语言模型生成回答。一个稳健的提示词模板通常会显式加入约束指令：要求“回答完全基于提供的上下文；如果上下文中没有足够信息回答问题，请直接告知无法根据上下文找到相关信息”。同时，可通过 <code>temperature</code> 参数调节输出的随机性（事实类问答通常设为 <code>0</code> 或较低值，以获得稳定一致的回答）。</p>
+<p>对比来看，<strong>LangChain</strong> 把这四步显式拆解为加载、分块、向量库、提示与模型调用几个独立模块，方便精细定制每一步；而 <strong>LlamaIndex</strong> 则提供了更高层封装的 API（如从 <code>documents</code> 一键构建 <code>VectorStoreIndex</code> 并转为 <code>query_engine</code>），进一步降低了搭建基础问答流水线的门槛。理解了底层的四个阶段及其产物的流转关系，就能在任何框架与原生实现之间自由切换。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>主要产物</th>
+<th>这个阶段决定了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>数据准备</strong></td>
+<td>带有来源元数据的文档片段</td>
+<td>一段资料能够独立表达的语义单元边界</td>
+</tr>
+<tr>
+<td><strong>索引构建</strong></td>
+<td>向量/词法索引及原文映射</td>
+<td>知识库的哪些特征可供高效查找</td>
+</tr>
+<tr>
+<td><strong>查询与检索</strong></td>
+<td>与当前问题相关的 Top-K 候选</td>
+<td>真正包含答案的证据能否进入模型视野</td>
+</tr>
+<tr>
+<td><strong>生成集成</strong></td>
+<td>依据材料组织的回答</td>
+<td>结论和证据如何对应，以及能否拒答</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="unit" data-route="/chapter2/01" data-chapter="第二章 数据准备" data-title="第一节 数据加载"><h1><a class="anchor" href="#/chapter2/01"><span>第一节 数据加载</span></a></h1><p>虽然文档加载器在工程生态中不断迭代更新，但无论采用哪种工具，都必须高度重视数据加载环节。数据科学领域有一句经典原则：<strong>“垃圾进，垃圾出”（Garbage In, Garbage Out）</strong>——高质量的输入永远是高质量输出的前提。</p>
+<h2>一、文档加载器</h2>
+<h3>1.1 主要功能</h3>
+<p>在 RAG 系统中，<strong>数据加载</strong>（Data Loading）是整个流水线的第一步。文档加载器负责将各种格式的非结构化文档（如 PDF、Word、Markdown、HTML 等）转换为程序可以处理的结构化数据。数据加载的质量会直接影响后续的索引构建、检索效果和最终的生成质量。</p>
+<p>文档加载器在 RAG 的数据管道中一般需要完成三个核心任务：</p>
+<ol>
+<li><strong>提取内容</strong>：解析不同格式的原始文档，将 PDF、Word、Markdown 等内容提取为可处理的纯文本及表格信息；</li>
+<li><strong>保留元数据</strong>（Metadata）：在解析过程中同步抽取文档来源、页码、作者、章节等关键信息作为元数据；</li>
+<li><strong>统一数据结构</strong>：把文本和元数据整理成标准化的数据结构（如带有正文与元数据字典的文档对象），方便后续切分、向量化和入库。</li>
+</ol>
+<p>其整体流程与传统数据工程中的抽取、转换、加载（ETL）相似，目标都是把杂乱的原始文档清洗并对齐为适合检索和建模的标准化语料。以一张极简参数表为例：</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>机型</th>
+<th>最高视频分辨率</th>
+<th>单段最长录制时间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 标准版</td>
+<td>4K</td>
+<td>30 分钟</td>
+</tr>
+<tr>
+<td>A 专业版</td>
+<td>4K</td>
+<td>60 分钟</td>
+</tr>
+</tbody>
+</table></div>
+<p>如果粗糙的加载器把表格压平为一串失去了行列关系的文本，即使后续精准检索到了“60 分钟”，生成模型也很难判断它到底属于标准版还是专业版。</p>
+<h3>1.2 当前主流 RAG 文档加载器</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>工具名称</th>
+<th>特点</th>
+<th>适用场景</th>
+<th>性能与定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PyMuPDF4LLM</strong></td>
+<td>PDF → Markdown 转换，支持表格识别与基础布局还原</td>
+<td>科研文献、技术手册</td>
+<td>开源轻量，转换效率高</td>
+</tr>
+<tr>
+<td><strong>TextLoader</strong></td>
+<td>基础纯文本文件读取</td>
+<td>TXT、日志等纯文本处理</td>
+<td>轻量高效</td>
+</tr>
+<tr>
+<td><strong>DirectoryLoader</strong></td>
+<td>批量遍历目录并调度对应文件加载器</td>
+<td>混合格式本地文档库</td>
+<td>支持多格式批量扩展</td>
+</tr>
+<tr>
+<td><strong>Unstructured</strong></td>
+<td>多格式文档智能解析为带语义标签的文档元素</td>
+<td>PDF、Word、HTML 等办公文档</td>
+<td>统一接口，结构感知强</td>
+</tr>
+<tr>
+<td><strong>FireCrawlLoader</strong></td>
+<td>网页渲染与主体内容抓取，去除导航模板干扰</td>
+<td>在线文档、博客、新闻</td>
+<td>实时网页内容获取</td>
+</tr>
+<tr>
+<td><strong>LlamaParse</strong></td>
+<td>深度 PDF 版面与复杂表格解析</td>
+<td>法律合同、学术论文</td>
+<td>解析精度高，商业 API</td>
+</tr>
+<tr>
+<td><strong>Docling</strong></td>
+<td>模块化企业级文档解析，统一中间表示</td>
+<td>企业合同、长篇报告</td>
+<td>开源模块化，兼容常见 AI 生态</td>
+</tr>
+<tr>
+<td><strong>Marker</strong></td>
+<td>PDF → Markdown 高保真转换，支持公式与 GPU 加速</td>
+<td>科研文献、电子书籍</td>
+<td>专注 PDF 结构化转换</td>
+</tr>
+<tr>
+<td><strong>MinerU</strong></td>
+<td>多模态集成解析（集成 LayoutLMv3 + YOLOv8 等模型）</td>
+<td>学术文献、复杂财务报表</td>
+<td>版面、公式与表格识别能力强</td>
+</tr>
+</tbody>
+</table></div>
+<h2>二、Unstructured 文档处理库</h2>
+<h3>2.1 Unstructured 的核心优势</h3>
+<p><strong>Unstructured</strong> 是一个专门设计用于 RAG 和 AI 微调场景的非结构化数据预处理库。它提供了统一的接口处理 PDF、Word、Excel、HTML、Markdown 等多种文档格式，避免为不同格式各自编写解析逻辑；同时能够自动识别文档中的标题、段落、表格、列表等内部结构，并保留丰富的元数据。</p>
+<figure class="wiki-figure"><img src="assets/images/2_1_1.png" alt="图 2-1 Unstructured 文档预处理平台概览" loading="lazy"><figcaption>图 2-1 Unstructured 文档预处理平台概览</figcaption></figure>
+<h3>2.2 支持的文档元素类型</h3>
+<p>Unstructured 的核心思路是将一份文件拆解（Partition）为一系列具有明确语义类别的<strong>文档元素</strong>（Document Elements）：</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>元素类型</th>
+<th>语义描述</th>
+<th>对检索与分块的意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Title</code></td>
+<td>文档或章节标题</td>
+<td>标记主题边界，提供层级上下文</td>
+</tr>
+<tr>
+<td><code>NarrativeText</code></td>
+<td>由多个完整句子组成的正文文本（不含标题、页眉页脚和图注）</td>
+<td>承载核心规则与论述的主体内容</td>
+</tr>
+<tr>
+<td><code>ListItem</code></td>
+<td>列表项（属于列表的正文元素）</td>
+<td>需保留所属标题或引导句，避免孤立条目的含义残缺</td>
+</tr>
+<tr>
+<td><code>Table</code></td>
+<td>表格</td>
+<td>需维持表头与单元格行列关系（如转存 HTML 结构）</td>
+</tr>
+<tr>
+<td><code>Image</code></td>
+<td>图像元数据</td>
+<td>可关联周围文字、图注或交由多模态编码</td>
+</tr>
+<tr>
+<td><code>Formula</code></td>
+<td>数学公式</td>
+<td>防止清洗阶段误删符号或破坏公式结构</td>
+</tr>
+<tr>
+<td><code>Address</code></td>
+<td>物理地址</td>
+<td>便于实体识别或结构化信息抽取</td>
+</tr>
+<tr>
+<td><code>EmailAddress</code></td>
+<td>电子邮箱地址</td>
+<td>便于联系信息抽取或脱敏</td>
+</tr>
+<tr>
+<td><code>FigureCaption</code></td>
+<td>图片标题 / 说明文字</td>
+<td>是解释图片语义的高价值文字线索</td>
+</tr>
+<tr>
+<td><code>Header</code></td>
+<td>文档页眉</td>
+<td>每页重复出现的版面噪音，通常需过滤</td>
+</tr>
+<tr>
+<td><code>Footer</code></td>
+<td>文档页脚</td>
+<td>每页重复出现的版面噪音，通常需过滤</td>
+</tr>
+<tr>
+<td><code>CodeSnippet</code></td>
+<td>代码片段</td>
+<td>应保持缩进与代码块完整</td>
+</tr>
+<tr>
+<td><code>PageBreak</code></td>
+<td>页面分隔符</td>
+<td>辅助判断跨页段落连续性</td>
+</tr>
+<tr>
+<td><code>PageNumber</code></td>
+<td>页码</td>
+<td>辅助定位出处或作为噪音剔除</td>
+</tr>
+<tr>
+<td><code>UncategorizedText</code></td>
+<td>未分类的自由文本</td>
+<td>作为兜底分类保留边缘文本</td>
+</tr>
+<tr>
+<td><code>CompositeElement</code></td>
+<td>分块处理时产生的复合元素</td>
+<td>由一个或多个连续元素组合而成（如多个列表项合并为一个块）</td>
+</tr>
+</tbody>
+</table></div>
+<p>需要注意区分<strong>文档元素</strong>与<strong>文本块</strong>：元素描述原文这一部分扮演的排版与语义角色，而文本块描述检索时应该以多大的单元进行匹配。例如，多个连续的 <code>ListItem</code> 可以组合为一个 <code>CompositeElement</code> 共同参与检索。</p>
+<h2>三、从框架封装到底层解析策略</h2>
+<p>在上层应用框架中（如 LangChain 的 <code>UnstructuredMarkdownLoader</code>），框架常常会将底层解析器封装为只暴露 <code>page_content</code> 和基础 <code>metadata</code> 的统一文档对象，这简化了串联，却也可能屏蔽底层细粒度的元素类别与坐标信息。</p>
+<p>以直接使用 Unstructured 的核心函数 <code>partition</code> 为例，它会根据文件 MIME 类型自动路由到专用解析器（如针对 PDF 路由到 <code>partition_pdf</code>）。在处理复杂 PDF 时，其 <code>strategy</code> 参数清晰体现了文本提取、OCR 与版面分析之间的权衡：</p>
+<ul>
+<li><strong><code>fast</code></strong>：直接提取 PDF 内部文本流，速度极快但无法处理扫描图片，遇到多栏混排易混淆阅读顺序；</li>
+<li><strong><code>ocr_only</code></strong>：将页面视为图像进行光学字符识别（OCR），可提取扫描件文字，但无法利用原生文本层且开销较高；</li>
+<li><strong><code>hi_res</code></strong>：启用基于深度学习的高精度版面分析（识别标题、段落、表格框和图片区域），再结合表格结构推理与局部 OCR，能较好处理复杂排版与跨栏表格；</li>
+<li><strong><code>auto</code></strong>：根据文件本身是否含有可提取文字层及参数条件自动选择合适策略。</li>
+</ul>
+<p>在实际工程应用中，面对版式极端复杂的中文科研文献或财报，也常结合 PaddleOCR、MinerU 等专用版面与 OCR 模型进行深度解析。</p>
+<p><strong>延伸阅读</strong>　Unstructured 官方文档：<a href="https://docs.unstructured.io/open-source/concepts/document-elements">文档元素定义</a> 与 <a href="https://docs.unstructured.io/open-source/core-functionality/partitioning">文档分区与解析策略</a>。</p>
+<hr />
+</section>
+<section class="unit" data-route="/chapter2/02" data-chapter="第二章 数据准备" data-title="第二节 文本分块"><h1><a class="anchor" href="#/chapter2/02"><span>第二节 文本分块</span></a></h1><h2>一、理解文本分块</h2>
+<p><strong>文本分块</strong>（Text Chunking）是构建 RAG 流程的关键步骤。它的原理是将加载后的长篇文档，切分成更小、更易于处理的单元。这些被切分出的文本块（Chunk），是后续向量检索和模型处理的<strong>基本单位</strong>。</p>
+<figure class="wiki-figure"><img src="assets/images/2_2_1.webp" alt="文本分块示意图（ChunkViz 可视化切分边界与重叠）" loading="lazy"><figcaption>文本分块示意图（ChunkViz 可视化切分边界与重叠）</figcaption></figure>
+<h2>二、文本分块的重要性：为什么“块”不是越大越好？</h2>
+<h3>2.1 满足两类模型的上下文硬性限制</h3>
+<p>将文本分块的首要原因，是为了适应 RAG 系统中两个核心组件的硬性限制：</p>
+<ul>
+<li><strong>嵌入模型（Embedding Model）</strong>：负责将文本块转换为向量。这类模型有严格的输入长度上限，例如许多常用的嵌入模型（如 <code>bge-base-zh-v1.5</code>）上下文窗口为 512 个 token。任何超出此限制的文本块在输入时都会被截断，导致信息丢失，生成的向量也无法完整代表原文语义。因此，文本块大小必须小于等于嵌入模型的上下文窗口。</li>
+<li><strong>大语言模型（LLM）</strong>：负责根据检索到的上下文生成答案。虽然 LLM 的上下文窗口通常大得多（从数千到上百万 token 不等），但检索到的所有文本块、用户问题和系统提示词都必须能共同放入这个窗口中。如果单个块过大，窗口里只能容纳极少数几个块，就会限制 LLM 回答问题时可参考的信息广度。</li>
+</ul>
+<h3>2.2 嵌入过程中的信息损失</h3>
+<p>假设嵌入模型已经支持高达 8192 个 token 的输入，是否就应该把块切得尽可能大（比如 8000 个 token）呢？答案是否定的。<strong>块的大小并非越大越好</strong>，过大的块会严重影响 RAG 系统的性能。</p>
+<p>大多数嵌入模型都基于 Transformer 编码器，其工作流程大致如下：</p>
+<ol>
+<li><strong>分词（Tokenization）</strong>：将输入的文本块分解成 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> 个 token；</li>
+<li><strong>向量化（Vectorization）</strong>：Transformer 为<strong>每一个 token</strong> 计算一个高维的上下文隐藏向量 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x1D421;</mi><mi>i</mi></msub><mo>&#x02208;</mo><msup><mi>&#x0211D;</mi><mi>d</mi></msup></mrow></math></span>，得到一个 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mi>&#x000D7;</mi><mi>d</mi></mrow></math></span> 的矩阵；</li>
+<li><strong>池化（Pooling）</strong>：通过某种方法（如取特殊标记 <code>[CLS]</code> 位的向量，或对所有有效 token 向量求均值 Mean Pooling），将全部 token 的向量<strong>压缩</strong>成一个<strong>单一的 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></span> 维向量</strong> <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D42F;</mi></mrow></math></span> 来代表整个文本块的语义。</li>
+</ol>
+<blockquote>
+<p><code>[CLS]</code> 是 BERT 等 Transformer 模型在输入文本开头添加的特殊标记，它通过自注意力机制动态聚合整个序列的上下文信息，其最终向量被训练用作代表全局语义的嵌入。</p>
+</blockquote>
+<figure class="concept-figure">
+  <div class="encoding" aria-label="四个词元的隐藏向量逐列取平均，得到一个四维文本向量">
+    <div><strong>词元表示</strong>
+      <div class="tensor" aria-hidden="true">
+        <span>h₁</span><i>1</i><i>0</i><i>2</i><i>1</i>
+        <span>h₂</span><i>0</i><i>2</i><i>0</i><i>1</i>
+        <span>h₃</span><i>2</i><i>2</i><i>2</i><i>0</i>
+        <span>h₄</span><i>1</i><i>2</i><i>0</i><i>0</i>
+      </div>
+    </div>
+    <span class="operation">逐列取均值</span>
+    <div><strong>文本块表示</strong>
+      <div class="tensor pooled"><span>v</span><i>1</i><i>1.5</i><i>1</i><i>0.5</i></div>
+    </div>
+  </div>
+  <figcaption>图 2-2　四个词元各有四个坐标。均值池化消去了词元这一维，保留四个特征维度。数值仅用于示意。</figcaption>
+</figure>
+
+<p>在均值池化中，整块的语义向量为：</p>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x1D42F;</mi><mo>&#x0003D;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>n</mi></mrow></mfrac><munderover><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mi>&#x1D421;</mi><mi>i</mi></msub></mrow></math>
+</div>
+<p>在这个“压缩”过程中，信息损失是不可避免的。无论文本多长，最终都要挤进同一个固定维度（如 768 维）的向量里概括全部内容。从向量几何的角度直观理解：若文本中只有少数词元在描述核心答案（设其语义方向为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D42E;</mi></mrow></math></span>），而其余大量词元在讲述互不相干的主题，那么随着无关词元比例增大，局部关键语义在平均值中的占比按 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><mi>n</mi></mrow></math></span> 衰减（当片段混入 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> 个近似正交的独立主题时，单向量与纯净查询的余弦相似度大致会按 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span> 跌落）。<strong>文本块越长，包含的语义点越多，这个单一向量所承载的信息就越稀释</strong>，关键细节被模糊化，从而直接降低检索精度。</p>
+<h3>2.3 生成阶段的“大海捞针”（Lost in the Middle）</h3>
+<p>即使检索系统侥幸把包含大量无关文字的大文本块召回并塞进了 LLM 的长上下文窗口中，也会出现关键信息被“淹没”在海量噪音里的问题。Liu 等人在 <a href="https://arxiv.org/abs/2307.03172"><em>Lost in the Middle: How Language Models Use Long Contexts</em></a> 的研究中发现，当 LLM 处理非常长的、包含大量信息的上下文时，准确率随关键信息所在位置呈 U 形分布——模型倾向于更好地记住<strong>开头</strong>和<strong>结尾</strong>的信息，而容易忽略<strong>中间部分</strong>的内容。</p>
+<p>与前面嵌入阶段的信息压缩不同，“大海捞针”问题发生在正确文档已经进入生成模型输入之后：又大又杂的文本块带入过多无关噪音，让模型更难精准提取关键限定条件，从而导致回答质量下降或产生幻觉。</p>
+<h3>2.4 主题稀释与“过小分块”的反向问题</h3>
+<p>一个高质量的文本块应该聚焦于一个明确、单一的主题。如果一个块包含太多不相关的主题，语义就会被严重稀释。</p>
+<p><strong>举个栗子 🌰：</strong> 假设有一份《王者荣耀》英雄“鲁班七号”的攻略文档：</p>
+<ul>
+<li><strong>糟糕的分块策略</strong>：将“技能介绍”、“推荐出装”和“背景故事”这三个完全不同主题的内容，全部塞进一个巨大的文本块里。当玩家查询“鲁班七号怎么出装？”时，这个大块虽然包含了出装信息，但由于被技能说明和英雄故事等无关主题严重稀释，其整体检索相关性得分可能会很低，导致无法被召回。</li>
+<li><strong>优秀的分块策略</strong>：将“技能”、“出装”和“故事”分别切分为三个独立的、主题聚焦的块。当玩家再次查询时，“推荐出装”这个块会因高度聚焦而获得极高相似度，被精准检索出来。</li>
+</ul>
+<p>反过来，块也并非越小越好。如果切分得过于琐碎，例如只留下一句“单段最长 60 分钟”而切掉了前面的“A 专业版、4K 模式”，就会造成<strong>语义断裂</strong>——虽然字面匹配精确，但主语、适用条件和否定转折丢失，生成模型拿到片段后也无法独立得出正确结论。分块正是在<strong>主题集中</strong>与<strong>语境完整</strong>之间寻找平衡。</p>
+<figure class="concept-figure boundary">
+  <div class="meaning">
+    <div><strong>适用范围</strong><p>A 专业版，4K 录制模式</p></div>
+    <div><strong>具体限制</strong><p>单段视频最长 60 分钟</p></div>
+  </div>
+  <div class="cap">型号、模式与限制共同组成一条事实</div>
+  <figcaption>图 2-1　虚线表示可能的分块边界。只找回右侧的数字，就丢失了它的适用条件。</figcaption>
+</figure>
+
+<h2>三、基础分块策略</h2>
+<h3>3.1 固定大小分块</h3>
+<p>固定大小分块是最简单直观的切分方式。在严格的滑动窗口模型下，设定目标块长 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>L</mi></mrow></math></span> 和重叠大小 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi></mrow></math></span>（<code>chunk_overlap</code>），每次窗口向前推进的步长为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>L</mi><mo>&#x02212;</mo><mi>O</mi></mrow></math></span>。例如设定块长为 500 个 token、重叠 100 个 token，相邻起点的间距便是 400 个 token；对于长文档，重叠引入的索引总 token 量大约膨胀为原文的 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>L</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>L</mi><mo>&#x02212;</mo><mi>O</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>500</mn><mo>&#x0002F;</mo><mn>400</mn><mo>&#x0003D;</mo><mn>1.25</mn></mrow></math></span> 倍。重叠让跨边界的句子有机会完整保留在某一个块里，但过大的重叠会增加存储和编码成本。</p>
+<p>需要注意的是，结合 LangChain 源码分析，<code>CharacterTextSplitter</code> 实际执行的并非盲目的固定字符硬切，其工作原理分为两个阶段：</p>
+<ol>
+<li><strong>按段落分割</strong>：采用默认分隔符 <code>&quot;\n\n&quot;</code>，使用正则处理将文本按段落切分（<code>_split_text_with_regex</code>）；</li>
+<li><strong>智能合并</strong>：调用 <code>_merge_splits</code> 依次合并分割后的段落，监控累积长度，当加入下一段会超过 <code>chunk_size</code> 时结束当前块并应用 <code>chunk_overlap</code> 保持连续性；如果遇到单个段落本身就超过了 <code>chunk_size</code>，系统会发出超长警告，但仍将其作为完整块保留。</li>
+</ol>
+<p>因此，这类实现更准确地应称为**“段落感知的自适应分块”**——实现极简、速度快，但一旦文档缺乏空行分段或存在超长段落，就无法进一步细切，仍可能触发模型截断或语义断裂。</p>
+<h3>3.2 递归字符分块</h3>
+<p>为了改善固定大小分块面对超长段落时的无力感，<strong>递归字符分块</strong>（代表实现为 <code>RecursiveCharacterTextSplitter</code>）引入了一组<strong>按优先级排序的分隔符层次</strong>（默认 <code>[&quot;\n\n&quot;, &quot;\n&quot;, &quot; &quot;, &quot;&quot;]</code>）。它的核心算法流程分为三步：</p>
+<ol>
+<li><strong>寻找有效分隔符</strong>：从分隔符列表头部向后遍历，找到第一个在当前文本中<strong>存在</strong>的分隔符（若均不存在，则使用兜底的空字符串 <code>&quot;&quot;</code> 按字符切分）。</li>
+<li><strong>切分与分类处理</strong>：使用选定的分隔符切分文本，然后遍历得到的所有片段：
+<ul>
+<li><strong>若片段不超过 <code>chunk_size</code></strong>：暂存到候选列表 <code>_good_splits</code> 中，准备统一合并；</li>
+<li><strong>若片段超过 <code>chunk_size</code></strong>：先将之前暂存的合格片段通过 <code>_merge_splits</code> 合并输出成块；接着检查是否还有剩余更细粒度的分隔符——<strong>若有剩余分隔符</strong>，则对该超长片段递归调用切分函数继续下探分割；<strong>若无剩余分隔符</strong>（<code>if not new_separators</code> 作为递归终止条件，防止无限递归），则直接保留该超长块。</li>
+</ul>
+</li>
+<li><strong>最终收尾</strong>：将末尾剩余的暂存合格片段合并为最后的块。</li>
+</ol>
+<p>与固定大小分块的本质区别在于：正常段落会被优先完整保留，只有超出上限的部分才会被逐步降级到换行、句子甚至词/字符级切分。</p>
+<p>针对不同语种和内容形态，分隔符配置十分关键：</p>
+<ul>
+<li><strong>中文 / 日文 / 泰文等无词边界语言</strong>：英文默认依赖空格，中文若不添加中文标点则会直接退化到单字切分，通常需配置 <code>[&quot;\n\n&quot;, &quot;\n&quot;, &quot; &quot;, &quot;.&quot;, &quot;,&quot;, &quot;\u200b&quot;, &quot;\uff0c&quot;, &quot;\u3001&quot;, &quot;\uff0e&quot;, &quot;\u3002&quot;, &quot;&quot;]</code>（包含全角逗号、顿号、全角句号等）；</li>
+<li><strong>编程语言特化</strong>：针对 Python、Java、C++ 等代码文档，可利用语言预设分隔符（如 <code>from_language</code>），优先沿着类定义、函数定义和控制流语句边界切分，避免把完整函数逻辑劈成两半。</li>
+</ul>
+<h3>3.3 语义分块</h3>
+<p>前两种方法都只依赖形式上的分隔符和字符数，<strong>语义分块</strong>（Semantic Chunking，如 LangChain 的 <code>SemanticChunker</code>）则试图根据文本语义内容的变化来决定切分点——其核心理念是：<strong>在语义主题发生显著变化的地方进行切分</strong>，让每一块内部保持高度语义一致。</p>
+<p>其实现原理可分为五个步骤：</p>
+<ol>
+<li><strong>句子分割（Sentence Splitting）</strong>：依据句号、问号、感叹号等标点将原文拆分成基础句子序列。</li>
+<li><strong>上下文感知嵌入（Context-Aware Embedding）</strong>：为了避免单句太短（如“它确实有效”）缺乏语境带来的噪声，通过 <code>buffer_size</code> 参数（默认为 <code>1</code>）将当前句与前后各 <code>buffer_size</code> 个邻句拼成局部窗口文本，再计算该窗口的嵌入向量 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x1D42F;</mi><mi>i</mi></msub></mrow></math></span>。</li>
+<li><strong>计算语义距离（Distance Calculation）</strong>：计算每对相邻句子窗口向量之间的余弦距离，量化相邻位置之间的语义跳跃幅度：</li>
+</ol>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>&#x00394;</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mn>1</mn><mo>&#x02212;</mo><mi>cos</mi><mo stretchy="false">&#x00028;</mo><msub><mi>&#x1D42F;</mi><mi>i</mi></msub><mo>&#x0002C;</mo><msub><mi>&#x1D42F;</mi><mrow><mi>i</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></math>
+</div>
+<ol start="4">
+<li><strong>识别断点（Breakpoint Identification）</strong>：分析整篇文档的所有相邻距离序列，利用统计方法确定动态阈值，将距离超出阈值的点判定为语义“断点”。</li>
+<li><strong>合并成块（Merging into Chunks）</strong>：按断点位置切分句子序列，将每段内的句子合并为最终文本块。</li>
+</ol>
+<p>如何定义“多大的语义差异才算断点”？常见的断点阈值判定方法（<code>breakpoint_threshold_type</code>）有四种：</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>断点判定方法</th>
+<th>数学判断依据</th>
+<th>默认阈值参数</th>
+<th>直观理解与适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>百分位法</strong>（<code>percentile</code>，默认）</td>
+<td><span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x00394;</mi><mi>i</mi></msub><mo>&#x0003E;</mo><msub><mi>P</mi><mi>p</mi></msub><mo stretchy="false">&#x00028;</mo><mo stretchy="false">&#x0007B;</mo><mi>&#x00394;</mi><mo stretchy="false">&#x0007D;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></span></td>
+<td><code>95</code>（第 95 百分位）</td>
+<td>仅挑选最显著的前 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>5</mn><mi>&#x00025;</mi></mrow></math></span> 语义跳跃作为切分点，适合主题数量相对固定的常规长文</td>
+</tr>
+<tr>
+<td><strong>标准差法</strong>（<code>standard_deviation</code>）</td>
+<td><span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x00394;</mi><mi>i</mi></msub><mo>&#x0003E;</mo><msub><mi>&#x003BC;</mi><mi>&#x00394;</mi></msub><mo>&#x0002B;</mo><mi>N</mi><mi>&#x000B7;</mi><msub><mi>&#x003C3;</mi><mi>&#x00394;</mi></msub></mrow></math></span></td>
+<td><code>3</code>（3 倍标准差）</td>
+<td>关注远远偏离整篇文档正常波动水平的异常跳跃点</td>
+</tr>
+<tr>
+<td><strong>四分位距法</strong>（<code>interquartile</code>）</td>
+<td><span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x00394;</mi><mi>i</mi></msub><mo>&#x0003E;</mo><msub><mi>Q</mi><mn>3</mn></msub><mo>&#x0002B;</mo><mi>N</mi><mi>&#x000B7;</mi><mo stretchy="false">&#x00028;</mo><msub><mi>Q</mi><mn>3</mn></msub><mo>&#x02212;</mo><msub><mi>Q</mi><mn>1</mn></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span></td>
+<td><code>1.5</code>（1.5 倍 IQR）</td>
+<td>用中间一半数据的四分位距（IQR）估计常态波动，减少极端值干扰</td>
+</tr>
+<tr>
+<td><strong>梯度法</strong>（<code>gradient</code>）</td>
+<td>先计算距离变化率 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02207;</mo><msub><mi>&#x00394;</mi><mi>i</mi></msub></mrow></math></span>，再对其应用百分位法</td>
+<td><code>95</code></td>
+<td>关注语义距离从平缓到突变的“拐点”，对句间联系极紧密、差异普遍偏低的<strong>法律或医疗文档</strong>特别有效</td>
+</tr>
+</tbody>
+</table></div>
+<p>语义分块的代价在于建库前需要对所有句子窗口执行嵌入编码（计算成本显著高于字符切分），且可能出现极短或极长的语义块（例如整篇短文都在讲同一件事时，百分位法依然会挑出相对最大的那个距离去切一刀），因此实际使用中常需配合最小/最大长度约束或二次切分。</p>
+<h3>3.4 基于文档结构的分块</h3>
+<p>对于 Markdown、HTML、LaTeX 等本身带有明确结构标记的文档，利用标题层级进行分块是最贴合人类逻辑的方式。以 LangChain 的 <code>MarkdownHeaderTextSplitter</code> 为例，其核心采用**“先按标题归组注入元数据，再按需细分”**的两阶段组合策略：</p>
+<ol>
+<li><strong>第一阶段（标题分组与元数据注入）</strong>：用户定义标题映射规则（如 <code>#</code> → <code>Header 1</code>、<code>##</code> → <code>Header 2</code>），分块器将每个标题下属的全部内容聚合起来，并将完整的上级标题路径写入该块的元数据（例如 <code>{&quot;Header 1&quot;: &quot;第三章：模型评估&quot;, &quot;Header 2&quot;: &quot;3.2 节：评估指标&quot;}</code>）。元数据就像是给每个片段安上了精确的“语义门牌号”。</li>
+<li><strong>第二阶段（组合递归切分）</strong>：单纯按标题切分会导致某个超长章节依然超出模型上下文窗口。此时只需对第一阶段生成的逻辑块再应用 <code>RecursiveCharacterTextSplitter</code> 进行细分——由于递归切分发生在分组之后，<strong>切分出来的所有小块都会自动继承来自第一步的标题路径元数据</strong>，既保证了块大小受控，又完整保留了宏观逻辑归属。</li>
+</ol>
+<figure class="concept-figure arch-diagram">
+  <svg viewBox="0 0 680 278" role="img" aria-label="四种基础文本分块策略对比：固定大小分块按预算切分并保留重叠；递归字符分块优先沿段落和句子边界细分；语义分块在余弦距离突增的断点切分；结构分块沿标题层级切分并注入路径元数据">
+    <text x="16" y="24" fill="var(--deep-green)" font-size="13" font-weight="600">同一份原文在不同策略下的切分边界示意</text>
+    <!-- 1. Fixed size -->
+    <text x="16" y="54" fill="var(--ink)" font-size="12.5" font-weight="600">固定大小（带重叠）</text>
+    <rect x="165" y="38" width="175" height="24" rx="4" fill="var(--tint)" stroke="var(--line)"/>
+    <rect x="310" y="38" width="175" height="24" rx="4" fill="var(--selected)" stroke="var(--theme-color)" fill-opacity=".85"/>
+    <rect x="455" y="38" width="175" height="24" rx="4" fill="var(--tint)" stroke="var(--line)"/>
+    <rect x="310" y="38" width="30" height="24" fill="var(--theme-color)" fill-opacity=".28"/>
+    <rect x="455" y="38" width="30" height="24" fill="var(--theme-color)" fill-opacity=".28"/>
+    <text x="325" y="75" text-anchor="middle" fill="var(--deep-green)" font-size="10.5">重叠窗口 O</text>
+    <text x="540" y="54" text-anchor="middle" fill="var(--muted)" font-size="11">可能切在句子中间</text>
+
+    <!-- 2. Recursive -->
+    <text x="16" y="108" fill="var(--ink)" font-size="12.5" font-weight="600">递归字符分块</text>
+    <rect x="165" y="92" width="142" height="24" rx="4" fill="var(--selected)" stroke="var(--theme-color)"/>
+    <text x="236" y="108" text-anchor="middle" fill="var(--deep-green)" font-size="11">段落 A（整段保留）</text>
+    <rect x="313" y="92" width="104" height="24" rx="4" fill="var(--tint)" stroke="var(--line)"/>
+    <text x="365" y="108" text-anchor="middle" fill="var(--ink)" font-size="11">超长段·前半句</text>
+    <rect x="423" y="92" width="110" height="24" rx="4" fill="var(--tint)" stroke="var(--line)"/>
+    <text x="478" y="108" text-anchor="middle" fill="var(--ink)" font-size="11">超长段·后半句</text>
+    <rect x="539" y="92" width="91" height="24" rx="4" fill="var(--selected)" stroke="var(--theme-color)"/>
+    <text x="584" y="108" text-anchor="middle" fill="var(--deep-green)" font-size="11">段落 C</text>
+    <text x="420" y="130" text-anchor="middle" fill="var(--muted)" font-size="10.5">仅超限部分逐级降维：段落 \n\n → 换行 \n → 句号 → 字符</text>
+
+    <!-- 3. Semantic -->
+    <text x="16" y="166" fill="var(--ink)" font-size="12.5" font-weight="600">语义分块（断点）</text>
+    <g font-size="10.5" text-anchor="middle" fill="var(--ink)">
+      <rect x="165" y="150" width="70" height="24" rx="3" fill="var(--tint)" stroke="var(--line)"/><text x="200" y="166">句1 主题甲</text>
+      <rect x="239" y="150" width="70" height="24" rx="3" fill="var(--tint)" stroke="var(--line)"/><text x="274" y="166">句2 主题甲</text>
+      <line x1="316" y1="143" x2="316" y2="181" stroke="#e5534b" stroke-width="2" stroke-dasharray="3 2"/>
+      <rect x="323" y="150" width="70" height="24" rx="3" fill="var(--selected)" stroke="var(--theme-color)"/><text x="358" y="166">句3 主题乙</text>
+      <rect x="397" y="150" width="70" height="24" rx="3" fill="var(--selected)" stroke="var(--theme-color)"/><text x="432" y="166">句4 主题乙</text>
+      <rect x="471" y="150" width="70" height="24" rx="3" fill="var(--selected)" stroke="var(--theme-color)"/><text x="506" y="166">句5 主题乙</text>
+      <line x1="548" y1="143" x2="548" y2="181" stroke="#e5534b" stroke-width="2" stroke-dasharray="3 2"/>
+      <rect x="555" y="150" width="75" height="24" rx="3" fill="var(--tint)" stroke="var(--line)"/><text x="592" y="166">句6 主题丙</text>
+    </g>
+    <text x="316" y="193" text-anchor="middle" fill="#e5534b" font-size="10.5">Δᵢ 超出阈值 → 语义断点</text>
+    <text x="548" y="193" text-anchor="middle" fill="#e5534b" font-size="10.5">语义断点</text>
+
+    <!-- 4. Structure -->
+    <text x="16" y="228" fill="var(--ink)" font-size="12.5" font-weight="600">文档结构分块</text>
+    <rect x="165" y="210" width="225" height="36" rx="4" fill="var(--selected)" stroke="var(--theme-color)"/>
+    <text x="277" y="226" text-anchor="middle" fill="var(--deep-green)" font-size="11" font-weight="600"># 第二章 / ## 2.1 规格</text>
+    <text x="277" y="241" text-anchor="middle" fill="var(--ink)" font-size="10.5">子块继承完整标题元数据</text>
+    <rect x="398" y="210" width="232" height="36" rx="4" fill="var(--tint)" stroke="var(--line)"/>
+    <text x="514" y="226" text-anchor="middle" fill="var(--deep-green)" font-size="11" font-weight="600"># 第二章 / ## 2.2 注意事项</text>
+    <text x="514" y="241" text-anchor="middle" fill="var(--ink)" font-size="10.5">与递归分块两阶段组合</text>
+    <text x="398" y="266" text-anchor="middle" fill="var(--muted)" font-size="11">结构决定“逻辑归属”，递归或语义规则控制“单块粒度”</text>
+  </svg>
+  <figcaption>图 2-3　四种基础分块策略分别依据长度预算、分隔符层次、语义距离变化或显式标题结构确定切分边界。</figcaption>
+</figure>
+
+<h3>3.5 四种基础分块策略对比</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>分块策略</th>
+<th>优点</th>
+<th>缺点</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>固定大小分块</strong></td>
+<td>实现极简、速度极快、算力开销几乎为零</td>
+<td>易忽略标点/结构导致语义断裂，遇单段超长无法细分</td>
+<td>日志流、结构松散的流水数据、早期快速基线</td>
+</tr>
+<tr>
+<td><strong>递归字符分块</strong></td>
+<td>兼顾大小限制与自然段落/句子边界，支持代码与多语言</td>
+<td>仍基于字符形式，无法感知同一长段落内部的隐含主题切换</td>
+<td>通用纯文本、新闻资讯、源代码库、各类混合文档</td>
+</tr>
+<tr>
+<td><strong>语义分块</strong></td>
+<td>块内主题高度内聚，能有效减少“主题稀释”</td>
+<td>预处理需大量嵌入计算、块长波动大、不保证不超模型上限</td>
+<td>主题多变的访谈实录、缺少标题标记的长篇文章</td>
+</tr>
+<tr>
+<td><strong>基于文档结构分块</strong></td>
+<td>保留完整章节层级，自动注入高价值路径元数据</td>
+<td>依赖原文规范的结构标记，单节过长时需与递归分块联用</td>
+<td>Markdown 技术文档、API 手册、制度规范与论文</td>
+</tr>
+</tbody>
+</table></div>
+<h2>四、其他开源框架中的分块思路</h2>
+<ul>
+<li><strong>Unstructured（基于文档元素的智能分块）</strong>：建立在第一节“分区（Partitioning）”提取出的语义元素之上，采取“先理解、后分割”的策略。它提供两种主流方法：<code>basic</code> 连续组合各类元素直至接近 <code>max_characters</code> 上限，仅在单个元素超限时才内部切分；<code>by_title</code> 在此基础上增加了章节感知，把每个 <code>Title</code> 元素视作新章节起点强制开新块，防止跨章节内容混入同一块中，效果类似 <code>MarkdownHeaderTextSplitter</code> 但可广泛用于 PDF、HTML 等复杂版式文档。</li>
+<li><strong>LlamaIndex（面向节点的解析与转换）</strong>：将文档统一解析为携带文本、元数据及前后/父子关系的<strong>节点（Node）</strong>，把分块看作节点转换流水线（Transformation）的一环，提供三大类解析器（<code>NodeParser</code>）：
+<ol>
+<li><strong>结构感知型</strong>：如 <code>MarkdownNodeParser</code>、<code>JSONNodeParser</code>、<code>CodeSplitter</code>；</li>
+<li><strong>语义感知型</strong>：如利用嵌入检测语义断点的 <code>SemanticSplitterNodeParser</code>，以及将文档拆成单句却在元数据中缓存前后各 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math></span> 个邻句作为上下文窗口的 <code>SentenceWindowNodeParser</code>（将在第三章第五节深入剖析）；</li>
+<li><strong>常规型</strong>：如基于词元数量或句子边界的 <code>TokenTextSplitter</code>、<code>SentenceSplitter</code>。同时可通过 <code>LangchainNodeParser</code> 直接复用 LangChain 的分块器。</li>
+</ol>
+</li>
+<li><strong>ChunkViz 可视化辅助</strong>：利用 <a href="https://chunkviz.up.railway.app/">ChunkViz</a> 等可视化工具把真实文本与参数配置输入后，通过不同色块直观观察切分边界是否切断了关键限定条件、重叠区间究竟占用了多少冗余篇幅，是调优分块参数的得力辅助。</li>
+</ul>
+</section>
+<section class="unit" data-route="/chapter3/01" data-chapter="第三章 索引构建" data-title="第一节 向量嵌入"><h1><a class="anchor" href="#/chapter3/01"><span>第一节 向量嵌入</span></a></h1><h2>一、向量嵌入基础</h2>
+<h3>1.1 什么是 Embedding？</h3>
+<p><strong>向量嵌入</strong>（Embedding）是一种将真实世界中复杂、高维的离散对象（如文本、图像、音频、视频等）转换为数学上易于处理的、<strong>低维、稠密的连续数值向量</strong>的技术。</p>
+<p>可以想象成将每一个词、每一段话、每一张图片都安置在一个多维语义空间里，并赋予它一个坐标。这个坐标就是向量，它“嵌入”了原始数据的语义特征——通常是一个长度固定在几百到几千之间的浮点数一维数组（例如 <code>[0.16, 0.29, -0.88, ...]</code>）。单独抽出其中第 56 维通常很难赋予明确的自然语言标签，语义信息分布式地编码在所有维度的组合关系之中。</p>
+<figure class="wiki-figure"><img src="assets/images/3_1_1.webp" alt="Embedding 过程示意图" loading="lazy"><figcaption>Embedding 过程示意图</figcaption></figure>
+<h3>1.2 向量空间的语义表示与几何度量</h3>
+<p>Embedding 的真正意义在于，它产生的向量不是随机数值的堆砌，而是对数据<strong>语义</strong>的数学编码：语义相似的对象在空间中距离更近，不相关的对象则相距较远。设查询向量为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D42A;</mi></mrow></math></span>、文档向量为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D41D;</mi></mrow></math></span>（均为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi></mrow></math></span> 维实数向量），检索中最常用的三种数学度量如下：</p>
+<p><strong>（1）余弦相似度（Cosine Similarity）</strong></p>
+<p>计算两个非零向量夹角的余弦值，衡量<strong>方向是否一致</strong>，结果落在 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math></span> 之间，越接近 1 表示夹角越小、方向越一致：</p>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>cos</mi><mo stretchy="false">&#x00028;</mo><mi>&#x1D42A;</mi><mo>&#x0002C;</mo><mi>&#x1D41D;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><mi>&#x1D42A;</mi><mi>&#x000B7;</mi><mi>&#x1D41D;</mi></mrow><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x1D42A;</mi><msub><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msub><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x1D41D;</mi><msub><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msub></mrow></mfrac><mo>&#x0003D;</mo><mfrac><mrow><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>m</mi></mrow></msubsup><msub><mi>q</mi><mi>i</mi></msub><msub><mi>d</mi><mi>i</mi></msub></mrow><mrow><msqrt><mrow><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>m</mi></mrow></msubsup><msubsup><mi>q</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt><msqrt><mrow><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>m</mi></mrow></msubsup><msubsup><mi>d</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt></mrow></mfrac></mrow></math>
+</div>
+<p><strong>（2）点积（Dot Product / Inner Product，IP）</strong></p>
+<p>将对应坐标相乘后求和，同时受向量方向与模长影响：</p>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x1D42A;</mi><mi>&#x000B7;</mi><mi>&#x1D41D;</mi><mo>&#x0003D;</mo><munderover><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>m</mi></mrow></munderover><msub><mi>q</mi><mi>i</mi></msub><msub><mi>d</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x1D42A;</mi><msub><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msub><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x1D41D;</mi><msub><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msub><mi>cos</mi><mi>&#x003B8;</mi></mrow></math>
+</div>
+<p><strong>（3）欧氏距离（Euclidean Distance，L2）</strong></p>
+<p>衡量两个向量端点在空间中的直线距离，数值越小代表位置越接近：</p>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>D</mi><mo stretchy="false">&#x00028;</mo><mi>&#x1D42A;</mi><mo>&#x0002C;</mo><mi>&#x1D41D;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x1D42A;</mi><mo>&#x02212;</mo><mi>&#x1D41D;</mi><msub><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msub><mo>&#x0003D;</mo><msqrt><mrow><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>m</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><msub><mi>q</mi><mi>i</mi></msub><mo>&#x02212;</mo><msub><mi>d</mi><mi>i</mi></msub><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup></mrow></msqrt></mrow></math>
+</div>
+<p>想象两个方向完全一致但长度分别为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn></mrow></math></span> 和 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>10</mn></mrow></math></span> 的箭头：它们的余弦相似度均为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn></mrow></math></span>，与单位查询 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002C;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo></mrow></math></span> 的点积却是 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn></mrow></math></span> 和 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>10</mn></mrow></math></span>，欧氏距离则是 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0</mn></mrow></math></span> 和 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>9</mn></mrow></math></span>。然而，一旦所有向量都经过 <strong>L2 归一化</strong>（即缩放到单位长度 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x1D42A;</mi><msub><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msub><mo>&#x0003D;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x1D41D;</mi><msub><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msub><mo>&#x0003D;</mo><mn>1</mn></mrow></math></span>），三者立刻统一：点积直接等于余弦相似度，而将欧氏距离平方展开可得：</p>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x1D42A;</mi><mo>&#x02212;</mo><mi>&#x1D41D;</mi><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn><mn>2</mn></msubsup><mo>&#x0003D;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x1D42A;</mi><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn><mn>2</mn></msubsup><mo>&#x0002B;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x1D41D;</mi><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn><mn>2</mn></msubsup><mo>&#x02212;</mo><mn>2</mn><mi>&#x1D42A;</mi><mi>&#x000B7;</mi><mi>&#x1D41D;</mi><mo>&#x0003D;</mo><mn>2</mn><mo>&#x02212;</mo><mn>2</mn><mi>cos</mi><mo stretchy="false">&#x00028;</mo><mi>&#x1D42A;</mi><mo>&#x0002C;</mo><mi>&#x1D41D;</mi><mo stretchy="false">&#x00029;</mo></mrow></math>
+</div>
+<p>因此，<strong>对于已经归一化的向量集合，按余弦相似度降序、点积降序或欧氏距离升序，得到的最近邻排列顺序完全等价</strong>。</p>
+<figure class="vectors">
+  <div class="vector-view">
+    <svg viewBox="0 0 310 282" role="img" aria-label="二维单位向量。甲在 0.8、0.6，乙在 0.6、0.8，绿色箭头是查询向量。">
+      <defs>
+        <marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#42b883"/></marker>
+      </defs>
+      <g fill="none" stroke="currentColor" stroke-width="1" opacity=".4">
+        <path d="M37 20V246H268 M37 46 A200 200 0 0 1 237 246"/>
+        <path d="M37 86H157V246 M37 126H197V246" stroke-dasharray="4 4"/>
+      </g>
+      <path d="M37 246L197 126 M37 246L157 86" stroke="currentColor" stroke-width="2" fill="none"/>
+      <g fill="currentColor"><circle cx="197" cy="126" r="4"/><circle cx="157" cy="86" r="4"/>
+        <text x="207" y="123">甲</text><text x="158" y="73">乙</text><text x="19" y="262">0</text>
+        <text x="19" y="50">1</text><text x="233" y="265">1</text><text x="275" y="250">x</text><text x="32" y="15">y</text>
+      </g>
+      <line id="query-line" x1="37" y1="246" x2="237" y2="246" stroke="#42b883" stroke-width="3" marker-end="url(#tip)"/>
+    </svg>
+    <div>
+      <label for="query-vector">查询向量 q</label>
+      <select id="query-vector"><option value="0">(1, 0)</option><option value="1">(0, 1)</option></select>
+      <p aria-live="polite" id="similarity">甲为 0.8，乙为 0.6。甲排第一。</p>
+    </div>
+  </div>
+  <figcaption>图 3-1　绿色箭头为查询向量。方向不同，离它最近的向量也可能不同。</figcaption>
+</figure>
+
+<p>上图用二维单位向量甲 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>0.8</mn><mo>&#x0002C;</mo><mn>0.6</mn><mo stretchy="false">&#x00029;</mo></mrow></math></span> 与乙 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>0.6</mn><mo>&#x0002C;</mo><mn>0.8</mn><mo stretchy="false">&#x00029;</mo></mrow></math></span> 说明了方向决定排序的直觉：当查询沿横轴 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002C;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo></mrow></math></span> 时，甲的余弦相似度为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0.8</mn></mrow></math></span>、乙为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0.6</mn></mrow></math></span>，甲排第一；当查询转向纵轴 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>0</mn><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></math></span> 后，乙反而更靠近。需要留意：这里的 <code>0.8</code> 只是方向几何投影，不能误解为“甲有 80% 概率是正确答案”。</p>
+<h3>1.3 Embedding 在 RAG 中的作用</h3>
+<p>在 RAG 流程中，Embedding 充当了语义检索的基石：离线阶段将全部文本块编码入库；在线阶段使用<strong>同一个</strong>（或严格空间对齐的）嵌入模型把用户问题转换为查询向量，计算相似度并召回 Top-K 上下文。即便两个完全独立的模型恰巧都输出 768 维向量，由于坐标系互不对齐，也无法放在一起直接比较。Embedding 的质量直接决定了检索召回内容的准确性与相关性上限。</p>
+<h2>二、Embedding 技术的发展</h2>
+<h3>2.1 静态词嵌入：上下文无关的表示</h3>
+<p>以 <strong>Word2Vec</strong>（2013，通过 Skip-gram 和 CBOW 在局部上下文窗口学习词向量）和 <strong>GloVe</strong>（2014，融合全局词-词共现矩阵统计信息）为代表的静态词嵌入，最早验证了词向量进行语义代数运算的能力（例如经典的 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D42F;</mi><mo stretchy="false">&#x00028;</mo><mtext>国王</mtext><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mi>&#x1D42F;</mi><mo stretchy="false">&#x00028;</mo><mtext>男人</mtext><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mi>&#x1D42F;</mi><mo stretchy="false">&#x00028;</mo><mtext>女人</mtext><mo stretchy="false">&#x00029;</mo><mo>&#x02248;</mo><mi>&#x1D42F;</mi><mo stretchy="false">&#x00028;</mo><mtext>王后</mtext><mo stretchy="false">&#x00029;</mo></mrow></math></span>）。</p>
+<p>但静态词嵌入有一个显著局限：<strong>词典查表机制无法处理一词多义</strong>。在“苹果公司发布了新手机”和“我吃了一个苹果”中，“苹果”查出来的向量完全相同；在“笔记本快没电了”和“笔记本写满了”中，“笔记本”的多种词义也会混杂在同一个固定向量里。</p>
+<h3>2.2 动态上下文嵌入</h3>
+<p>2017 年 <strong>Transformer</strong> 架构带来的自注意力机制（Self-Attention），使模型在生成一个词的向量时能够动态吸收全句所有其他词的上下文影响。2018 年 <strong>BERT</strong> 基于双向 Transformer 编码器通过自监督任务预训练，让同一个词在不同语境中产生不同的隐藏向量（看到“没电”与看到“写满”时，“笔记本”的表示自然区分开），有效解决了静态嵌入的一词多义难题。</p>
+<p>此后，从词元级隐藏向量进一步聚合并微调出适合直接语义比较的句子/段落级向量（如 <a href="https://arxiv.org/abs/1908.10084">Sentence-BERT</a>），使双编码器检索兼顾了深度上下文语义与预计算速度。</p>
+<h3>2.3 RAG 对嵌入技术的新要求</h3>
+<p>RAG 的兴起对嵌入模型提出了超越“传统同义句相似度”的新要求。试想：“为什么天空是蓝色的？”和“为什么海水是蓝色的？”句式和主题高度相似，但第二句并没有回答前一句；相反，解释“大气瑞利散射现象”的段落措辞与问句相差甚远，却是真正包含答案的证据。这要求现代检索嵌入模型具备四类能力：</p>
+<ul>
+<li><strong>问答相关性对齐</strong>：适应短提问与长文档段落之间的非对称语义匹配，优化“问题—答案”而非仅仅是“同义改写”；</li>
+<li><strong>领域自适应能力</strong>：通用模型在法律、医疗或内部工程术语上往往表现不佳，需要通过微调或拼接任务指令（如 INSTRUCTOR 模型、BGE 的查询指令前缀）来适应特定领域；</li>
+<li><strong>多粒度与多模态支持</strong>：支持从短句到 8192 token 甚至更长文档、代码乃至图像表格的表示；</li>
+<li><strong>检索效率与混合表示</strong>：如 <a href="https://arxiv.org/abs/2402.03216">BGE-M3</a> 等模型支持在一次编码中同时输出稠密向量、稀疏词汇权重与多向量表示，兼顾语义泛化与词法精准。</li>
+</ul>
+<h2>三、嵌入模型的训练原理</h2>
+<p>当前主流文本嵌入模型大多以 <strong>Transformer 编码器</strong>（如 BERT 及其变体）为骨干网络。理解其训练原理需要区分“基础语言理解预训练”与“面向检索的对比微调”两个层次。</p>
+<h3>3.1 BERT 的主要自监督预训练任务</h3>
+<ul>
+<li><strong>任务一：掩码语言模型（Masked Language Model，MLM）</strong>
+<ul>
+<li><strong>过程</strong>：随机选取输入序列中约 15% 的词元（Token）作为预测目标（原始 <a href="https://arxiv.org/abs/1810.04805">BERT</a> 论文中，这 15% 中 80% 替换为特殊标记 <code>[MASK]</code>，10% 替换为随机词元，10% 保持原样），要求模型结合左右双向上下文还原被遮盖的原始词元。</li>
+<li><strong>目标</strong>：迫使模型学习每个词元与周围语境之间的深层依赖关系。</li>
+</ul>
+</li>
+<li><strong>任务二：下一句预测（Next Sentence Prediction，NSP）</strong>
+<ul>
+<li><strong>过程</strong>：构造包含句子 A 和 B 的样本对，50% 样本中 B 是 A 真实的下一句（<code>IsNext</code>），50% 样本中 B 从语料库随机抽取（<code>NotNext</code>），让模型做二分类判断。</li>
+<li><strong>目标与演进</strong>：初衷是学习句间连贯性与主题关系，但后续 <a href="https://arxiv.org/abs/1907.11692">RoBERTa</a> 等研究发现随机负例往往仅靠主题差异即可区分，NSP 任务过于简单甚至可能损害下游性能，因此许多现代编码器在预训练阶段移除了 NSP。</li>
+</ul>
+</li>
+</ul>
+<h3>3.2 效果增强策略：度量学习、对比学习与难负例</h3>
+<p>仅靠 MLM 预训练还不足以形成紧凑的检索空间，现代嵌入模型通常通过<strong>度量学习</strong>与<strong>对比学习</strong>进行检索专项训练：</p>
+<ul>
+<li><strong>度量学习（Metric Learning）</strong>：直接以样本间的<strong>相对距离排序</strong>而非绝对分类标签作为优化目标。常见如基于三元组（锚点 Anchor <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi></mrow></math></span>、正例 Positive <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi></mrow></math></span>、负例 Negative <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span>）的间隔损失：要求正例距离至少比负例近出一个边界 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi></mrow></math></span>。</li>
+<li><strong>对比学习（Contrastive Learning）</strong>：核心思想是**“拉近正例对，推远负例对”**。在检索模型（如 DPR、BGE、Contriever）中广泛采用的 <strong>InfoNCE 对比损失</strong>可写为：</li>
+</ul>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x02112;</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>log</mi><mfrac><mrow><mi>exp</mi><mo stretchy="false">&#x00028;</mo><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>q</mi><mo>&#x0002C;</mo><msup><mi>d</mi><mo>&#x0002B;</mo></msup><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mi>&#x003C4;</mi><mo stretchy="false">&#x00029;</mo></mrow><mrow><mi>exp</mi><mo stretchy="false">&#x00028;</mo><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>q</mi><mo>&#x0002C;</mo><msup><mi>d</mi><mo>&#x0002B;</mo></msup><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mi>&#x003C4;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msub><mo>&#x02211;</mo><mrow><msup><mi>d</mi><mo>&#x02212;</mo></msup><mo>&#x02208;</mo><mi>&#x1D4A9;</mi></mrow></msub><mi>exp</mi><mo stretchy="false">&#x00028;</mo><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>q</mi><mo>&#x0002C;</mo><msup><mi>d</mi><mo>&#x02212;</mo></msup><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mi>&#x003C4;</mi><mo stretchy="false">&#x00029;</mo></mrow></mfrac></mrow></math>
+</div>
+<p>其中 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi></mrow></math></span> 为查询，<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>d</mi><mo>&#x0002B;</mo></msup></mrow></math></span> 为相关正例文档，<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D4A9;</mi></mrow></math></span> 为负例集合（通常包含同批次其他样本正例构成的“批内负例”以及额外挖掘的负例），<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>&#x000B7;</mi><mo>&#x0002C;</mo><mi>&#x000B7;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> 为相似度函数（如归一化点积/余弦相似度），<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C4;</mi><mo>&#x0003E;</mo><mn>0</mn></mrow></math></span> 为控制分布尖锐程度的<strong>温度参数</strong>。当 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C4;</mi></mrow></math></span> 较小时（如检索训练常取 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C4;</mi><mo>&#x0003D;</mo><mn>0.05</mn></mrow></math></span>），正负例之间微小的相似度差距会被 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><mi>&#x003C4;</mi></mrow></math></span> 放大，从而对高分负例施加更强的推远梯度。</p>
+<figure class="concept-figure">
+  <div class="rank-question">查询　“笔记本充电指示灯为什么不亮？”</div>
+  <div class="signal">
+    <div><b>正例</b><span>电源连接与充电灯状态说明</span><em>应排得更靠前</em></div>
+    <div><b>难负例</b><span>笔记本屏幕亮度调节说明</span><em>主题相近，意图不同</em></div>
+    <div><b>普通负例</b><span>纸质笔记本的装订与尺寸</span><em>同一个词，含义不同</em></div>
+  </div>
+  <figcaption>图 3-2　对比学习依赖样本之间的相对关系。难负例帮助模型分清相近主题中的不同需求。</figcaption>
+</figure>
+
+<p><strong>难负例（Hard Negative）的关键作用：</strong> 假设查询是“给笔记本充电时，指示灯为什么不亮？”。“纸质笔记本的装订与尺寸”属于同一个词不同含义的普通负例，模型不用费力就能推远；而“笔记本屏幕亮度调节与节能模式说明”虽然主题相近、共享“笔记本”“亮”等关键词，却没有回答充电故障，这就是<strong>难负例</strong>。将高迷惑性的难负例引入训练，能迫使嵌入模型超越表面关键词匹配，真正学会区分细分意图。同时也要警惕“假负例”——若负例集合里混入了实际也能回答问题的段落，对比损失就会错误地把有用资料推远，因此高质量训练数据的清洗与交叉编码器蒸馏过滤至关重要。</p>
+<h2>四、嵌入模型的选择依据</h2>
+<h3>4.1 从 MTEB 排行榜开始</h3>
+<p><a href="https://huggingface.co/spaces/mteb/leaderboard"><strong>MTEB</strong>（Massive Text Embedding Benchmark）</a>是由 Hugging Face 维护的文本嵌入模型综合评测基准，覆盖检索（Retrieval）、分类、聚类、重排、语义相似度等任务。</p>
+<figure class="wiki-figure"><img src="assets/images/3_1_2.webp" alt="MTEB 排行榜界面" loading="lazy"><figcaption>MTEB 排行榜界面</figcaption></figure>
+<p>查看榜单散点分析时，需重点权衡四个核心维度：</p>
+<ol>
+<li><strong>模型参数量</strong>：通常参数量越大潜在语义表征能力越强，但对显存和推理延迟的要求也越高；</li>
+<li><strong>任务得分</strong>：不可只看所有 NLP 任务的平均分（Mean Task Score），对于 RAG 应用必须重点看 <strong><code>Retrieval</code>（检索）任务</strong>以及<strong>目标语言</strong>（如中文榜单 C-MTEB）的得分；</li>
+<li><strong>嵌入维度</strong>：维度越高理论上可编码更丰富细节，但会直接放大存储和计算成本（例如 100 万条 768 维 FP32 向量，仅原始向量就占 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mn>6</mn></msup><mi>&#x000D7;</mi><mn>768</mn><mi>&#x000D7;</mi><mn>4</mn><mtext>&#x000A0;bytes</mtext><mo>&#x02248;</mo><mn>3.07</mn><mtext>&#x000A0;GB</mtext></mrow></math></span>，维度翻倍则存储翻倍，近年许多模型也开始支持 MRL 截断降维）；</li>
+<li><strong>最大处理长度（Max Tokens）</strong>：决定了文本分块时不能突破的编码长度上限。</li>
+</ol>
+<figure class="wiki-figure"><img src="assets/images/3_1_3.webp" alt="MTEB 排行榜多维度评估示意图" loading="lazy"><figcaption>MTEB 排行榜多维度评估示意图</figcaption></figure>
+<h3>4.2 迭代测试与优化</h3>
+<blockquote>
+<p>不要只依赖公开榜单做最终决定。</p>
+</blockquote>
+<p>公开榜单反映的是通用公开数据集上的表现，在特定业务场景下仍需遵循三步闭环：</p>
+<ol>
+<li><strong>确定基线（Baseline）</strong>：结合语言支持、检索得分、部署成本和最大 Token 限制筛选 2～3 个候选基线模型；</li>
+<li><strong>构建私有评测集</strong>：基于真实业务文档与典型用户提问构建高质量评测样本；</li>
+<li><strong>迭代对比验证</strong>：在私有评测集上实测召回率与相关性，并结合分块策略协同调优，最终选定最贴合业务数据分布的嵌入模型。</li>
+</ol>
+<p><strong>延伸阅读</strong>　<a href="https://arxiv.org/abs/2004.04906">Dense Passage Retrieval（DPR）</a> 与 <a href="https://arxiv.org/abs/2402.03216">BGE-M3 技术报告</a>。</p>
+<hr />
+</section>
+<section class="unit" data-route="/chapter3/02" data-chapter="第三章 索引构建" data-title="第二节 多模态嵌入"><h1><a class="anchor" href="#/chapter3/02"><span>第二节 多模态嵌入</span></a></h1><h2>一、为什么需要多模态嵌入？</h2>
+<p>仅有纯文本的世界是不完整的。现实中的大量信息以图片、图表、音视频的形式存在。对于“雨夜里停在路边的一辆红色汽车”这样的查询，如果图库照片只有编号而没有配文，传统文本嵌入无法跨越文本空间与图像空间之间隔离的**“模态墙”**；即便使用 OCR 识别照片里的路牌文字，也无法读取画面里的颜色、天气、车型和空间位置。</p>
+<p><strong>多模态嵌入</strong>（Multimodal Embedding）旨在打破这堵模态墙，将不同类型的数据（如图像与文本）映射到<strong>同一个共享的向量空间</strong>中，使描述同一场景的文字与真实照片在空间中相互靠近。实现这一目标的核心技术挑战在于<strong>跨模态对齐</strong>（Cross-modal Alignment）。</p>
+<h2>二、CLIP 模型浅析：双编码器与对比学习</h2>
+<p>OpenAI 提出的 <a href="https://arxiv.org/abs/2103.00020"><strong>CLIP</strong></a>（Contrastive Language-Image Pre-training）为跨模态嵌入确立了清晰的双编码器范式（Dual-Encoder Architecture）：内部包含一个图像编码器（如 ViT 或 ResNet）和一个文本编码器（Transformer），分别提取特征并通过线性投影与 L2 归一化，映射到同一个共享向量空间中。</p>
+<figure class="wiki-figure"><img src="assets/images/3_2_1.webp" alt="CLIP 工作流程：双编码器对比学习与零样本预测" loading="lazy"><figcaption>CLIP 工作流程：双编码器对比学习与零样本预测</figcaption></figure>
+<p>训练时，CLIP 在大规模收集的（图像，文本）配对数据上采用<strong>对称对比学习</strong>策略。在一个包含 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math></span> 对图文数据的批次中，两两计算所有图像与所有文本的相似度，得到一个 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi><mi>&#x000D7;</mi><mi>N</mi></mrow></math></span> 的相似度矩阵：主对角线上的 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math></span> 项是正确配对的正例，其余 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>N</mi><mn>2</mn></msup><mo>&#x02212;</mo><mi>N</mi></mrow></math></span> 个位置构成负例。优化目标同时从两个方向发力——按行让每张图片选出对应的正确配文（图搜文），按列让每段文本选出对应的正确图片（文搜图），最大化对角线正例的余弦相似度、最小化错误配对的相似度。</p>
+<p>大规模对比预训练赋予了 CLIP 强大的<strong>零样本（Zero-shot）识别能力</strong>：它将传统的固定类别图像分类任务转化为“图文检索”问题。例如要判断一张图是猫还是狗，只需写出 <code>&quot;a photo of a cat&quot;</code>、<code>&quot;a photo of a dog&quot;</code> 等候选文本描述并计算它们与图像向量的相似度，无需针对这组新类别专门微调分类头即可泛化识别。</p>
+<h2>三、从单模态查询到图文联合查询（以 bge-visualized-m3 为例）</h2>
+<p>在 CLIP 之后，多模态嵌入持续演进（如 BLIP 专注于细粒度图文理解与生成，ALIGN 验证了大规模带噪图文对的扩展能力）。以智源研究院（BAAI）开发的 <a href="https://huggingface.co/BAAI/bge-visualized"><strong>bge-visualized-m3</strong></a>（Visualized-BGE 的 M3 版本）为例，它体现了多模态嵌入向“更统一、更全能”发展的趋势：</p>
+<ol>
+<li><strong>继承文本底座 BGE-M3 的三大特性</strong>：
+<ul>
+<li><strong>多语言性</strong>（Multi-Linguality）：支持超过 100 种语言的文本及跨语言图文检索；</li>
+<li><strong>多功能性</strong>（Multi-Functionality）：支持密集检索、多向量检索等多种检索范式；</li>
+<li><strong>多粒度性</strong>（Multi-Granularity）：文本侧可处理从短句到长达 8192 token 的长文档。</li>
+</ul>
+</li>
+<li><strong>视觉特征融合机制</strong>：模型先利用视觉编码器（基于 EVA-CLIP）提取图像的局部区域表示（<code>patch token</code>），将其投影到与文本相同的向量维度，作为特殊的“图像 token”与文本 token 一同送入 BGE 的 Transformer 编码器进行联合建模。</li>
+</ol>
+<p>凭借这一统一编码能力，系统不仅支持“纯文本搜纯文本”“纯图像搜纯图像”“以文搜图”，还能胜任<strong>图文联合组合检索</strong>——例如给出一张参考图片再附带一句修饰要求（“款式类似，但换成蓝色”），模型将视觉特征与文本修改意图融合为单一查询向量去匹配目标结果。</p>
+<p>需要注意跨模态检索的适用边界：图文检索解决的是“哪张图片或哪份带图资料最可能相关”，如果图片本身是一张密密麻麻的表格或时刻表，具体数字核实仍需结合 OCR 或多模态大模型精读。</p>
+<hr />
+</section>
+<section class="unit" data-route="/chapter3/03" data-chapter="第三章 索引构建" data-title="第三节 向量数据库"><h1><a class="anchor" href="#/chapter3/03"><span>第三节 向量数据库</span></a></h1><h2>一、为什么需要向量数据库？</h2>
+<p>当向量数量从几百条增长到数百万甚至数十亿时，一个核心工程问题随之而来：<strong>如何在海量高维向量中毫秒级找出最相似的几条，同时保留与原文、业务属性和权限之间的关联？</strong></p>
+<h3>1.1 向量数据库的主要功能</h3>
+<ul>
+<li><strong>高效的相似性搜索</strong>：利用专门设计的索引技术（如 HNSW、IVF），在亿级向量中实现毫秒级的近似最近邻（ANN）查询；</li>
+<li><strong>高维数据存储与管理</strong>：针对数百上千维浮点/稀疏向量优化底层存储布局，支持增删改查与持久化；</li>
+<li><strong>丰富的复合查询能力</strong>：将向量相似性搜索与标量字段过滤（如指定 <code>年份 &gt; 2023</code>）、范围检索和分组去重结合；</li>
+<li><strong>可扩展与高可用</strong>：采用分布式架构支持水平扩展、分片与多副本容错，并与主流 RAG 框架无缝集成。</li>
+</ul>
+<h3>1.2 向量数据库 vs. 传统关系型数据库</h3>
+<p>传统关系型数据库（如 MySQL）擅长结构化数据的精确匹配与事务处理，但在海量高维向量中做全量线性距离计算会面临不可接受的延迟与算力瓶颈。两者的核心差异如下：</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>比较维度</th>
+<th>向量数据库（Vector DB）</th>
+<th>传统数据库（RDBMS）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>核心数据类型</strong></td>
+<td>高维向量（Embeddings）+ 关联标量字段</td>
+<td>结构化数据（文本、数字、日期）</td>
+</tr>
+<tr>
+<td><strong>查询方式</strong></td>
+<td><strong>相似性搜索</strong>（ANN 近邻排序）</td>
+<td><strong>精确匹配</strong>（相等、范围、表连接、聚合）</td>
+</tr>
+<tr>
+<td><strong>索引机制</strong></td>
+<td>HNSW、IVF、LSH、PQ 等 ANN 索引</td>
+<td>B-Tree、Hash Index</td>
+</tr>
+<tr>
+<td><strong>主要应用场景</strong></td>
+<td>AI 应用、RAG、推荐系统、图像/语音检索</td>
+<td>业务系统（ERP、CRM）、金融交易、统计报表</td>
+</tr>
+<tr>
+<td><strong>数据规模扩展</strong></td>
+<td>易于水平扩展至十亿/千亿级向量</td>
+<td>通常在千万至亿级行，更大规模需复杂分库分表</td>
+</tr>
+<tr>
+<td><strong>性能特征</strong></td>
+<td>高维相似计算密集型，检索极快</td>
+<td>结构化精确查询快，高维暴力检索性能急剧下降</td>
+</tr>
+<tr>
+<td><strong>一致性模型</strong></td>
+<td>通常为最终一致性或可调一致性</td>
+<td>强一致性（ACID 事务）</td>
+</tr>
+</tbody>
+</table></div>
+<p>在实际现代 AI 应用架构中，两者并非相互替代，而是<strong>互补共生</strong>：传统数据库（或支持向量扩展的关系数据库如 <code>pgvector</code>）管好严格业务事务与明细统计，向量数据库专司大规模语义检索。</p>
+<h2>二、相似性搜索的工作原理</h2>
+<p>从逻辑架构看，向量数据库通常分为四层协同工作：<strong>存储层</strong>（持久化向量与元数据、优化存储布局）、<strong>索引层</strong>（维护 ANN 索引结构并支持量化与参数调优）、<strong>查询层</strong>（处理复合过滤条件、混合检索与结果归并）以及<strong>服务层</strong>（管理连接、监控日志与安全访问）。</p>
+<p>在检索算法层面，相对于复杂度为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D4AA;</mi><mo stretchy="false">&#x00028;</mo><mi>N</mi><mi>&#x000B7;</mi><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>、逐一扫描全量向量的<strong>精确最近邻搜索</strong>（FLAT），向量数据库普遍依赖<strong>近似最近邻搜索</strong>（Approximate Nearest Neighbor，ANN），允许结果与理论绝对近邻有极小偏差，以换取成百上千倍的速度提升。主要技术手段包括四类：</p>
+<ul>
+<li><strong>基于树的方法</strong>：如 Annoy 使用的随机投影树，通过空间超平面划分实现树形搜索，但在上千维空间中易受“维度灾难”影响；</li>
+<li><strong>基于哈希的方法</strong>：如局部敏感哈希（LSH），设计哈希函数提高相似向量落入同一个“桶”的概率；</li>
+<li><strong>基于图的方法</strong>：如 HNSW（分层可导航小世界图），通过多层邻接图由粗到细导航收敛；</li>
+<li><strong>基于量化的方法</strong>：如 FAISS 中的倒排文件（IVF）聚簇分桶结合标量量化（SQ）或乘积量化（PQ）压缩向量。</li>
+</ul>
+<blockquote>
+<p>💡 注意区分两个“召回率”：如果理论精确 Top-10 里有 9 条被 ANN 索引找回，这是<strong>索引近邻召回率</strong>为 90%；而业务上真正关心的“人工标注相关文档有没有找回来”（第六章讨论的 <code>Recall@K</code>），则同时取决于嵌入模型、分块质量与索引精度。</p>
+</blockquote>
+<h2>三、主流向量存储方案介绍</h2>
+<figure class="wiki-figure"><img src="assets/images/3_3_1.webp" alt="主流向量数据库分类概览" loading="lazy"><figcaption>主流向量数据库分类概览</figcaption></figure>
+<p>不同项目阶段与数据规模适合不同形态的向量存储方案：</p>
+<ul>
+<li><strong>Pinecone</strong>：全托管云端 Serverless 向量数据库，存算分离、自动弹性扩缩，免运维适合快速上线的企业级云服务；</li>
+<li><strong>Milvus</strong>：开源云原生分布式向量数据库，支持百亿级数据、GPU 加速与丰富混合检索索引，适合大规模生产部署与深度定制；</li>
+<li><strong>Qdrant</strong>：基于 Rust 开发的高性能开源向量数据库，支持丰富过滤与二进制量化，适合对吞吐、延迟敏感的中大规模应用；</li>
+<li><strong>Weaviate</strong>：支持 GraphQL 接口与内置 AI 模块的多模态向量库，易于快速构建集成管道；</li>
+<li><strong>Chroma</strong>：轻量级开源本地优先向量库，零配置即可在本地嵌入运行，非常适合教学、原型验证与小型项目。</li>
+</ul>
+<h2>四、本地向量存储与 FAISS</h2>
+<p><strong>FAISS</strong>（Facebook AI Similarity Search）是 Meta 开源的高性能密集向量相似性搜索与聚类库。与独立运行服务进程的数据库不同，FAISS 本质上是一个<strong>算法库</strong>：它将数学向量索引保存在 <code>.faiss</code> 文件中，而一套完整的本地 RAG 存储还必须搭配一份映射文件（如 <code>.pkl</code>）来维持“内部向量编号 → 原始文本与元数据”的关联。</p>
+<p>深入分析框架（如 LangChain）集成 FAISS 建库的四层内部调用链，有助于理解本地向量库的真实运转逻辑：</p>
+<ol>
+<li><strong><code>from_documents</code>（封装层）</strong>：从文档对象列表中拆出纯文本内容（<code>page_content</code>）和元数据字典（<code>metadata</code>）；</li>
+<li><strong><code>from_texts</code>（向量化入口）</strong>：批量调用 <code>embed_documents</code> 将文本列表转为浮点向量矩阵；</li>
+<li><strong><code>__from</code>（构建索引框架）</strong>：依据指定度量（默认是 L2 欧氏距离）初始化空的 FAISS 索引结构（如 <code>faiss.IndexFlatL2</code>），同时备好保存原文的 <code>docstore</code> 与映射字典 <code>index_to_docstore_id</code>；</li>
+<li><strong><code>__add</code>（填充数据）</strong>：将向量转为连续数值数组写入 <code>index.add()</code>，将原文存入 <code>docstore</code>，并建立起 FAISS 内部整数 ID（0, 1, 2…）到文档唯一 ID 的双向映射。</li>
+</ol>
+<p>使用 FAISS 时还需留意一个度量细节：在默认内积检索（<code>IndexFlatIP</code>）下分数<strong>越大</strong>越靠前；而在 L2 索引（<code>IndexFlatL2</code>）下，出于计算效率省去了开方运算，返回的是<strong>欧氏距离的平方</strong>，数值<strong>越小</strong>越相似。看懂检索分数的物理含义，才能避免过滤阈值方向写反。</p>
+<p><strong>延伸阅读</strong>　<a href="https://github.com/facebookresearch/faiss/wiki/Faiss-indexes">FAISS 索引类型与存储开销</a>、<a href="https://github.com/facebookresearch/faiss/wiki/MetricType-and-distances">FAISS 距离度量定义</a> 与 <a href="https://arxiv.org/abs/1603.09320">HNSW 原始论文</a>。</p>
+<hr />
+</section>
+<section class="unit" data-route="/chapter3/04" data-chapter="第三章 索引构建" data-title="第四节 Milvus 核心原理"><h1><a class="anchor" href="#/chapter3/04"><span>第四节 Milvus 核心原理</span></a></h1><p>与 FAISS、Chroma 等轻量本地存储方案不同，<strong>Milvus</strong> 从设计之初就瞄准生产级大规模检索，采用云原生架构（在底层实现元数据、对象存储与无状态计算节点的解耦），能够支撑十亿乃至百亿级向量。下面剥开具体部署命令，聚焦它的数据模型、核心索引原理与增强检索机制。</p>
+<h2>一、核心组件：用图书馆理解 Milvus</h2>
+<p>Milvus 的顶层数据组织概念可以通过“图书馆”完美类比：</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>核心组件</th>
+<th>图书馆类比</th>
+<th>核心含义与工程作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Collection</strong>（集合）</td>
+<td>一座<strong>图书馆</strong></td>
+<td>类似关系数据库中的“表（Table）”，是存储、索引与查询的顶层容器</td>
+</tr>
+<tr>
+<td><strong>Schema</strong>（模式）</td>
+<td><strong>图书卡片规则</strong></td>
+<td>严格定义集合的字段结构与约束（主键、向量字段及维度、标量字段）</td>
+</tr>
+<tr>
+<td><strong>Entity</strong>（实体）</td>
+<td>一本<strong>具体的书</strong></td>
+<td>集合中的一条完整记录，包含主键、向量值与各项属性</td>
+</tr>
+<tr>
+<td><strong>Partition</strong>（分区）</td>
+<td>馆内<strong>不同区域</strong>（如小说区/科技区）</td>
+<td>集合内部的逻辑/物理子集（默认含 <code>_default</code>，单集合上限 1024 个分区）。查询时指定分区可跳过无关数据，也可按分区单独加载/卸载内存</td>
+</tr>
+<tr>
+<td><strong>Alias</strong>（别名）</td>
+<td>动态<strong>推荐书单牌</strong>（如“本周精选”）</td>
+<td>指向某个具体 Collection 的逻辑别名。全量重建或大版本更新数据时，可后台备好 <code>collection_v2</code> 再<strong>原子性切换别名</strong>，实现业务代码零改动、服务零中断的平滑升级</td>
+</tr>
+</tbody>
+</table></div>
+<p>在设计一个多模态或混合检索集合的 <strong>Schema</strong> 时，通常包含三类字段：<strong>主键字段</strong>（每个集合有且仅有一个，支持 <code>INT64</code> 或 <code>VARCHAR</code>）、<strong>向量字段</strong>（同一条实体可同时拥有多个向量字段——例如一篇新闻文章同时包含图像向量 <code>Image Embedding</code>、摘要密集向量 <code>Summary Dense</code> 与关键词稀疏向量 <code>Summary Sparse</code>），以及用于过滤和展示的<strong>标量字段</strong>（字符串、整数、布尔、JSON 等）。</p>
+<figure class="wiki-figure"><img src="assets/images/3_4_1.webp" alt="多模态与混合向量 Schema 设计剖析" loading="lazy"><figcaption>多模态与混合向量 Schema 设计剖析</figcaption></figure>
+<h2>二、索引机制：如何在速度、精度和内存之间取舍？</h2>
+<p>如果说 Collection 是骨架，<strong>索引（Index）<strong>就是加速检索的神经系统。在 Milvus 中，索引由</strong>数据结构</strong>（如聚类或图）、<strong>可选量化</strong>（压缩向量减少访存）与<strong>可选结果精炼</strong>（在候选中重算精确距离）协同构成。除了为标量字段建立 <code>INVERTED</code>、<code>BITMAP</code> 索引加速元数据过滤外，核心向量索引的选型决定了系统在性能、召回与内存间的落点：</p>
+<figure class="wiki-figure"><img src="assets/images/3_4_2.webp" alt="Milvus 索引结构与工作原理" loading="lazy"><figcaption>Milvus 索引结构与工作原理</figcaption></figure>
+<figure class="concept-figure arch-diagram">
+  <svg viewBox="0 0 680 284" role="img" aria-label="IVF 聚类分区与 HNSW 分层可导航小世界图原理对比">
+    <defs>
+      <marker id="ann-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+        <path d="M0 0 L6 3 L0 6 Z" fill="var(--theme-color)"/>
+      </marker>
+    </defs>
+    <!-- Left panel: IVF -->
+    <rect x="10" y="12" width="322" height="258" rx="8" fill="var(--paper)" stroke="var(--line)"/>
+    <text x="171" y="36" text-anchor="middle" fill="var(--deep-green)" font-size="13.5" font-weight="600">IVF：聚类分区与局部探查</text>
+    <!-- Highlighted probed Voronoi cells -->
+    <polygon points="36,56 172,56 150,152 46,162" fill="var(--selected)" stroke="var(--theme-color)" stroke-width="1.4"/>
+    <polygon points="172,56 310,56 310,144 150,152" fill="var(--tint)" stroke="var(--line)"/>
+    <polygon points="46,162 150,152 178,236 36,236" fill="var(--tint)" stroke="var(--line)"/>
+    <polygon points="150,152 310,144 310,236 178,236" fill="var(--tint)" stroke="var(--line)"/>
+    <!-- Centroids -->
+    <g fill="var(--ink)" font-size="11">
+      <circle cx="104" cy="105" r="5" fill="var(--deep-green)"/><text x="104" y="95" text-anchor="middle" fill="var(--deep-green)" font-weight="600">簇中心 C₁</text>
+      <circle cx="235" cy="96" r="4.5" fill="var(--muted)"/><text x="235" y="86" text-anchor="middle" fill="var(--muted)">C₂</text>
+      <circle cx="106" cy="200" r="4.5" fill="var(--muted)"/><text x="106" y="218" text-anchor="middle" fill="var(--muted)">C₃</text>
+      <circle cx="242" cy="196" r="4.5" fill="var(--muted)"/><text x="242" y="214" text-anchor="middle" fill="var(--muted)">C₄</text>
+    </g>
+    <!-- Data points -->
+    <g fill="var(--ink)" opacity=".75">
+      <circle cx="68" cy="82" r="2.5"/><circle cx="132" cy="128" r="2.5"/><circle cx="76" cy="136" r="2.5"/>
+      <circle cx="164" cy="118" r="2.5"/><circle cx="212" cy="124" r="2.5"/><circle cx="272" cy="86" r="2.5"/>
+      <circle cx="74" cy="184" r="2.5"/><circle cx="136" cy="176" r="2.5"/><circle cx="216" cy="174" r="2.5"/>
+    </g>
+    <!-- Query point near boundary -->
+    <circle cx="144" cy="118" r="5.5" fill="#e5534b"/>
+    <text x="144" y="136" text-anchor="middle" fill="#e5534b" font-size="11" font-weight="600">查询 q</text>
+    <text x="171" y="256" text-anchor="middle" fill="var(--muted)" font-size="11">仅搜索最近的 nprobe 个簇；边界邻近点需增大 nprobe</text>
+
+    <!-- Right panel: HNSW -->
+    <rect x="348" y="12" width="322" height="258" rx="8" fill="var(--paper)" stroke="var(--line)"/>
+    <text x="509" y="36" text-anchor="middle" fill="var(--deep-green)" font-size="13.5" font-weight="600">HNSW：多层图由粗到细导航</text>
+    <!-- Layer 2 -->
+    <polygon points="374,80 634,80 650,52 390,52" fill="var(--tint)" stroke="var(--line)"/>
+    <text x="364" y="70" fill="var(--muted)" font-size="10.5">L2</text>
+    <line x1="418" y1="66" x2="554" y2="66" stroke="var(--theme-color)" stroke-width="2" marker-end="url(#ann-arrow)"/>
+    <circle cx="418" cy="66" r="4.5" fill="var(--deep-green)"/><text x="418" y="48" text-anchor="middle" fill="var(--deep-green)" font-size="10.5">入口</text>
+    <circle cx="554" cy="66" r="4.5" fill="var(--deep-green)"/>
+    <circle cx="618" cy="66" r="3.5" fill="var(--muted)"/>
+
+    <!-- Layer 1 -->
+    <polygon points="374,148 634,148 650,116 390,116" fill="var(--tint)" stroke="var(--line)"/>
+    <text x="364" y="136" fill="var(--muted)" font-size="10.5">L1</text>
+    <line x1="554" y1="71" x2="554" y2="128" stroke="var(--theme-color)" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#ann-arrow)"/>
+    <g stroke="var(--line)" stroke-width="1.2">
+      <line x1="422" y1="132" x2="486" y2="132"/><line x1="486" y1="132" x2="554" y2="132"/><line x1="554" y1="132" x2="614" y2="132"/>
+    </g>
+    <line x1="554" y1="132" x2="492" y2="132" stroke="var(--theme-color)" stroke-width="2" marker-end="url(#ann-arrow)"/>
+    <circle cx="422" cy="132" r="3.5" fill="var(--muted)"/><circle cx="614" cy="132" r="3.5" fill="var(--muted)"/>
+    <circle cx="554" cy="132" r="4.5" fill="var(--deep-green)"/><circle cx="486" cy="132" r="4.5" fill="var(--deep-green)"/>
+
+    <!-- Layer 0 -->
+    <polygon points="374,224 634,224 650,184 390,184" fill="var(--selected)" stroke="var(--theme-color)" stroke-width="1.2"/>
+    <text x="364" y="208" fill="var(--deep-green)" font-size="10.5" font-weight="600">L0</text>
+    <line x1="486" y1="137" x2="486" y2="198" stroke="var(--theme-color)" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#ann-arrow)"/>
+    <g stroke="var(--line)" stroke-width="1">
+      <line x1="408" y1="204" x2="452" y2="212"/><line x1="452" y1="212" x2="486" y2="202"/><line x1="486" y1="202" x2="528" y2="198"/>
+      <line x1="486" y1="202" x2="516" y2="215"/><line x1="528" y1="198" x2="574" y2="210"/><line x1="574" y1="210" x2="622" y2="200"/>
+    </g>
+    <line x1="486" y1="202" x2="514" y2="213" stroke="var(--theme-color)" stroke-width="2" marker-end="url(#ann-arrow)"/>
+    <circle cx="408" cy="204" r="3" fill="var(--ink)"/><circle cx="452" cy="212" r="3" fill="var(--ink)"/>
+    <circle cx="486" cy="202" r="4" fill="var(--deep-green)"/><circle cx="528" cy="198" r="3" fill="var(--ink)"/>
+    <circle cx="574" cy="210" r="3" fill="var(--ink)"/><circle cx="622" cy="200" r="3" fill="var(--ink)"/>
+    <circle cx="518" cy="214" r="5" fill="#e5534b"/><text x="536" y="218" fill="#e5534b" font-size="11" font-weight="600">近邻</text>
+    <text x="509" y="256" text-anchor="middle" fill="var(--muted)" font-size="11">上层跨越大步长定位区域，底层 L0 沿密集边精确收敛</text>
+  </svg>
+  <figcaption>图 3-4　两种主流近似最近邻索引思路：IVF 通过聚类缩小扫描桶，HNSW 通过分层邻接图实现由粗到细的图路由。</figcaption>
+</figure>
+
+<h3>2.1 主要向量索引类型</h3>
+<ul>
+<li><strong>FLAT（精确查找）</strong>：暴力计算查询向量与集合中所有向量的实际距离，拥有 100% 召回率但速度慢、开销大，适合数据量不大（百万级以内）或做召回基准验证。</li>
+<li><strong>IVF 系列（倒排文件索引，<code>IVF_FLAT</code> / <code>IVF_SQ8</code> / <code>IVF_PQ</code>）</strong>：类似书籍目录。建库时先通过聚类将空间划分为 <code>nlist</code> 个“桶”；查询时只探查距离最近的 <code>nprobe</code> 个桶（例如 100 万条向量分 1000 个桶，设 <code>nprobe=10</code> 仅需扫描约 1% 数据）。<code>IVF_FLAT</code> 在桶内保留原始精度向量；<code>IVF_SQ8</code> 用 8 位标量量化将每维压缩至 1/4 大小；<code>IVF_PQ</code> 用乘积量化把高维向量拆成多个子向量分别用码本编号表示，大幅降低内存占用，代价是引入一定的量化误差（相关向量也可能落在未被探测的边界桶里）。</li>
+<li><strong>HNSW（基于分层图的索引）</strong>：构建多层邻近图，上层图稀疏实现空间大步长快速导航，下层图密集实现局部精搜。核心调控参数包括节点最大连接数 <code>M</code>、建图搜索队列宽度 <code>efConstruction</code> 和查询遍历宽度 <code>ef</code>。检索极快、高维召回率优异，代价是图边结构内存占用较大、建图耗时较长。</li>
+<li><strong>DiskANN（基于磁盘的图索引）</strong>：专为 SSD 等高速固态磁盘优化的 Vamana 图索引，在内存中保留压缩导航信息、将大容量数据组织在磁盘上协同预取，能够支撑远超物理内存容量的十亿级数据集并保持较低延迟。</li>
+</ul>
+<h3>2.2 如何选择索引？</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>业务场景约束</th>
+<th>推荐优先考虑</th>
+<th>权衡备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据可完全载入内存，追求极低延迟</td>
+<td><strong>HNSW</strong></td>
+<td>内存占用较大，但查询速度和召回率都很优秀</td>
+</tr>
+<tr>
+<td>数据可完全载入内存，追求高吞吐与均衡</td>
+<td><strong>IVF_FLAT / IVF_SQ8</strong></td>
+<td>建库快，性能与内存消耗平衡</td>
+</tr>
+<tr>
+<td>内存带宽极其受限，可接受一定量化损失</td>
+<td><strong>IVF_PQ</strong></td>
+<td>压缩比极高，常配合精炼重算使用</td>
+</tr>
+<tr>
+<td>数据量巨大（十亿级），无法全量载入内存</td>
+<td><strong>DiskANN</strong></td>
+<td>依托 SSD 与内存分层协同工作</td>
+</tr>
+<tr>
+<td>追求 100% 准确率，数据规模较小</td>
+<td><strong>FLAT</strong></td>
+<td>暴力搜索确保精确基准</td>
+</tr>
+</tbody>
+</table></div>
+<h2>三、基础 ANN 与四种增强向量检索</h2>
+<p>在基础 Top-K 近似最近邻检索（指定 <code>anns_field</code>、<code>limit</code>、<code>metric_type</code> 与 <code>search_params</code>）之上，Milvus 等生产级向量库提供了四类强大的增强检索模式：</p>
+<ol>
+<li><strong>过滤检索（Filtered Search）</strong>：将<strong>向量相似性搜索</strong>与<strong>标量条件过滤</strong>（<code>filter</code> 表达式）结合。例如电商场景“找与这件红色连衣裙最相似的商品，但仅限价格低于 500 元且有库存”，或知识库“只在技术分类且 2023 年后发布的文档中检索”。</li>
+<li><strong>范围检索（Range Search）</strong>：不再返回固定 K 条，而是返回<strong>所有距离/相似度落在指定阈值区间内</strong>的实体——如人脸身份核验要求“所有相似度超过 0.9 的人脸”，或异常检测查找“距离正常样本簇过远的数据点”。注意不同度量下阈值方向相反。</li>
+<li><strong>多向量混合检索（Hybrid Search）</strong>：在一个请求中并行向多个向量字段（如文本密集向量、关键词稀疏向量、图像向量）发起 <code>AnnSearchRequest</code>，再交由排序器（<code>RRFRanker</code> 或 <code>WeightedRanker</code>）融合出统一列表。</li>
+<li><strong>分组检索（Grouping Search）</strong>：解决检索结果多样性不足的痛点——防止检索“机器学习”返回的前 10 个片段全来自同一本教科书的不同章节。系统按指定字段（如 <code>document_id</code>）对结果分组，每组只保留得分最高的若干条，保障结果覆盖多种来源。</li>
+</ol>
+<h2>四、多模态图文检索中的关键现象辨析</h2>
+<p>将多模态编码器（如 Visualized-BGE）与 Milvus HNSW 结合构建图文检索引擎时，存在两条互补路径：既可以用图文联合向量直接比对图像向量字段，也可以结合图片的标题/描述文本做文本向量比对后再做多路混合融合。</p>
+<p>在实际实验观测中会出现一个极具启发性的细节：当数据库里存入了一批纯图像向量（通过 <code>encode_image</code> 编码），随后拿库里已有的一张查询图片配合文本描述（如“一条龙”）通过 <code>encode_query</code> 编码成<strong>图文联合查询向量</strong>去搜索，结果中 <code>Top 1</code> 恰好命中查询图片本身，但它的余弦相似度<strong>并不是 <code>1.0</code>，而是大约 <code>0.9411</code></strong>！</p>
+<p>原因正在于：<strong>入库时保存的是纯粹的视觉特征向量，而查询时生成的是融合了文本语义“偏置”的联合特征向量</strong>。文本语义的注入使查询向量在共享空间中发生了一定角度偏移，从而与纯视觉向量产生细微差异。</p>
+<figure class="wiki-figure"><img src="assets/images/3_4_3.png" alt="多模态图文组合检索结果可视化示例" loading="lazy"><figcaption>多模态图文组合检索结果可视化示例</figcaption></figure>
+<blockquote>
+<p>💡 <strong>概念辨析</strong>：<strong>多模态</strong>指数据来自图像、文本等不同形态；<strong>多向量</strong>指数据库里同一个实体存有多条向量字段；<strong>混合检索</strong>指融合多路检索排序结果。三者可以在同一次查询中同时协作。</p>
+</blockquote>
+<p><strong>延伸阅读</strong>　Milvus 官方文档：<a href="https://milvus.io/docs/manage-collections.md" download="">Collection 与数据模型</a> 及 <a href="https://milvus.io/docs/index-explained.md" download="">向量索引原理解析</a>。</p>
+<hr />
+</section>
+<section class="unit" data-route="/chapter3/05" data-chapter="第三章 索引构建" data-title="第五节 索引优化"><h1><a class="anchor" href="#/chapter3/05"><span>第五节 索引优化</span></a></h1><p>在第二章的文本分块中，我们面临一个核心矛盾：使用小块文本检索精确度高，但缺乏上下文可能导致大模型无法完整理解条件；使用大块文本上下文丰富，却容易因噪音和稀释降低检索相关性。本节围绕“将定位单元与阅读单元分离”以及“结构化多层导航”来深化索引优化策略。</p>
+<h2>一、上下文扩展：句子窗口检索与父子块</h2>
+<h3>1.1 句子窗口检索的主要思路</h3>
+<p><strong>句子窗口检索</strong>（Sentence Window Retrieval）的思想可以精炼为一句话：<strong>为检索精确性而索引小块，为上下文丰富性而检索大块。</strong></p>
+<figure class="concept-figure">
+  <div class="rank-question">问题　“电池预热要多久？”</div>
+  <div class="window">
+    <div>① 低温下才需预热</div>
+    <div class="selected">② 预热约五分钟</div>
+    <div>③ 温度达标可直接使用</div>
+  </div>
+  <div class="cap">定位到第 ② 句，阅读范围扩展到第 ① 至 ③ 句</div>
+  <figcaption>图 3-5　句子窗口检索。相邻语句补回了“什么情况下需要预热”这个前提。</figcaption>
+</figure>
+
+<p>它的工作流程分为四步：</p>
+<ol>
+<li><strong>索引阶段</strong>：文档被切分为单个句子，每个句子作为一个独立节点（<code>Node</code>）向量化入库；同时，每个节点都在其元数据中附带存储它原文前 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math></span> 句和后 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math></span> 句组成的“上下文窗口”（仅作元数据存储，不参与向量化）。</li>
+<li><strong>检索阶段</strong>：用户提问时，只在纯净的<strong>单一句子节点</strong>上执行相似度搜索。因为单句主题最集中，极易精准命中核心线索。</li>
+<li><strong>后处理阶段</strong>：命中相关句子节点后，由后处理模块（如 LlamaIndex 的 <code>MetadataReplacementPostProcessor</code>）读取节点元数据中的完整窗口文本，替换掉原来的孤立单句。</li>
+<li><strong>生成阶段</strong>：包含丰富前后语境的扩展文本最终被递交给大模型生成回答。</li>
+</ol>
+<h3>1.2 源码级实现机理剖析</h3>
+<p>以 LlamaIndex 的 <code>SentenceWindowNodeParser</code> 为例，其底层逻辑包含四个非常巧妙的设计细节：</p>
+<ol>
+<li><strong>句子切分</strong>：调用可配置的句子分割器（如 <code>split_by_sentence_tokenizer</code>）将长文档拆为句子列表；</li>
+<li><strong>创建基础节点</strong>：为每个句子构造独立的 <code>TextNode</code>，其 <code>text</code> 属性仅为该单句；</li>
+<li><strong>滑动切片填充窗口</strong>：遍历第 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi></mrow></math></span> 个节点时，通过安全边界切片 <code>nodes[max(0, i - window_size) : min(i + window_size + 1, len(nodes))]</code>（如 <code>window_size=3</code>）收集中心句及前后各 3 句拼成窗口文本，写入元数据键 <code>&quot;window&quot;</code>（同时在 <code>&quot;original_text&quot;</code> 备份原句）；</li>
+<li><strong>设置元数据排除项（关键细节）</strong>：调用 <code>excluded_embed_metadata_keys</code> 与 <code>excluded_llm_metadata_keys</code>，显式告知嵌入模型和默认读取过程<strong>忽略 <code>&quot;window&quot;</code> 元数据</strong>——这确保了编码时<strong>只有单句本身参与向量计算</strong>，直到检索命中后的 <code>MetadataReplacementPostProcessor</code> 阶段才把 <code>&quot;window&quot;</code> 替换出来。</li>
+</ol>
+<p>在针对 IPCC 气候报告中“关于大西洋经向翻转环流（AMOC）的主要担忧”的对比测试中，常规 512 token 分块检索往往只能给出概括性结论；而句子窗口检索则能精准定位核心句子并自动拉回周围关于观测记录时长、定量置信度低及 20 世纪模拟限制的详尽上下文，生成更加连贯深入的综述级回答。</p>
+<h3>1.3 父子块与层次化检索</h3>
+<p>与句子窗口依赖“前后句线性顺序”不同，<strong>父子分块</strong>（Parent-Child Chunking）依赖文档的<strong>层级归属关系</strong>：将文档切分为较小的“子块”用于高精度向量检索，同时在底层保留与之关联的“父块”（如整个二级标题下的完整条款段）。子块命中后回溯取回父块交付生成。对于结构严格的规章条款，父块能比固定句子数更好地守住逻辑边界；但当多条命中的子块隶属于同一个父块时，后处理阶段需对取回的父块做去重合并。</p>
+<h2>二、结构化索引与多表格递归检索</h2>
+<h3>2.1 元数据预过滤</h3>
+<p>当知识库膨胀到数百份财报、合同或多年份文档时，无差别的全局向量搜索极易混淆年份或版本（例如 2023 年与 2024 年的相似表述）。<strong>结构化索引</strong>利用文档加载和结构分块阶段抽取出的文件名、创建日期、章节标题、类别标签等元数据，在检索时实施**“先元数据过滤，再向量搜索”**——例如针对“总结 2023 年第二季度财报中关于 AI 的论述”，先通过 <code>document_type == '财报' AND year == 2023 AND quarter == 'Q2'</code> 大幅缩小候选池，再执行语义相似度排序，兼顾效率与精度。</p>
+<figure class="wiki-figure"><img src="assets/images/3_5_1.webp" alt="结构化索引与元数据预过滤示意图" loading="lazy"><figcaption>结构化索引与元数据预过滤示意图</figcaption></figure>
+<h3>2.2 基于多表格的递归检索与安全架构演进</h3>
+<p>在更复杂的企业场景中，数据可能分布在包含数十个工作表（Sheet）的 Excel 工作簿（例如按 <code>年份_1994</code>、<code>年份_2002</code> 分表存储的电影资料）或大量独立表格中。每一张表都充斥着“评分、人数、名称”等相似词汇，直接合并检索几乎必然失效。</p>
+<p><strong>递归检索</strong>（Recursive Retrieval）提供了一种“摘要路由 + 下钻执行”的思路：</p>
+<ol>
+<li><strong>为每个底层数据源建立引擎</strong>：为每一个工作表构建专门的底层查询能力（如 <code>PandasQueryEngine</code>）；</li>
+<li><strong>创建摘要指针节点（<code>IndexNode</code>）</strong>：为每个工作表写一段简短摘要（如“这个表格包含了年份为 1994 的电影信息……”），并绑定指向对应底层引擎的 <code>index_id</code>；</li>
+<li><strong>构建顶层摘要索引</strong>：顶层向量索引<strong>只存储这些摘要节点，不存明细数据</strong>；</li>
+<li><strong>两级递归路由</strong>：用户问“1994 年评分人数最少的电影是哪一部？”时，<code>RecursiveRetriever</code> 先在顶层摘要索引中命中 <code>年份_1994</code> 节点，随后顺着 <code>index_id</code> 跳转至 1994 年工作表的查询引擎生成并执行 Pandas 指令（<code>df[df['年份'] == 1994].nsmallest(1, '评分人数')...</code>），得出准确结果。</li>
+</ol>
+<blockquote>
+<p>⚠️ <strong>重要安全警告与架构改进</strong>：像 <code>PandasQueryEngine</code> 这类让 LLM 生成 Python 代码并在本地通过 <code>eval()</code> 直接执行的实验性组件，在没有严格沙箱隔离的生产环境下存在<strong>任意代码执行的高危安全漏洞</strong>，极不建议直接上线生产。</p>
+</blockquote>
+<p>针对这一隐患，工程上应采用**“将路由与检索彻底分离”的安全替代方案**：</p>
+<ul>
+<li><strong>建立两个独立的索引</strong>：一个轻量级<strong>摘要索引</strong>（仅存各工作表简述及 <code>sheet_name</code> 元数据，专职路由）；一个<strong>内容索引</strong>（存各表格文本化内容，并打上 <code>{&quot;sheet_name&quot;: &quot;年份_1994&quot;}</code> 元数据标签）。</li>
+<li><strong>执行两步安全查询</strong>：第一步在摘要索引中检索问题，拿到目标标签 <code>年份_1994</code>；第二步立即带着元数据过滤器（<code>MetadataFilter: sheet_name == &quot;年份_1994&quot;</code>）去内容索引中做安全检索。</li>
+</ul>
+<p>这种方式既实现了跨多源表格的精准分层定位，又彻底消除了在服务端执行大模型生成代码的安全风险。</p>
+<blockquote>
+<p>💡 <strong>题外话：关于框架与工程思维</strong>——框架是帮助我们快速跨越技术鸿沟的“桥梁”，但任何桥梁都有设计边界。我们的目标不是成为只会照着菜谱调用某个 API 的“过桥者”，而是成为懂得如何建造和改造桥梁的“工程师”。当你理解了底层原理，遇到像 <code>PandasQueryEngine</code> 这样的安全限制或黑盒瓶颈时，就能游刃有余地拆解重组出更安全可靠的方案。</p>
+</blockquote>
+<p><strong>延伸阅读</strong>　<a href="https://docs.llamaindex.ai/en/stable/optimizing/production_rag/">LlamaIndex 生产级 RAG 优化指南</a>、<a href="https://docs.llamaindex.ai/en/stable/examples/node_postprocessor/MetadataReplacementDemo/#metadata-replacement-node-sentence-window">Sentence Window Retrieval 官方说明</a>、<a href="https://docs.llamaindex.ai/en/stable/examples/query_engine/pdf_tables/recursive_retriever">Recursive Retriever 文档</a> 与 <a href="https://docs.llamaindex.ai/en/stable/examples/query_engine/multi_doc_auto_retrieval/multi_doc_auto_retrieval/">Structured Hierarchical Retrieval</a>。</p>
+</section>
+<section class="unit" data-route="/chapter4/01" data-chapter="第四章 检索优化" data-title="第一节 混合检索"><h1><a class="anchor" href="#/chapter4/01"><span>第一节 混合检索</span></a></h1><p><strong>混合检索</strong>（Hybrid Search）是一种结合了<strong>稀疏向量</strong>（Sparse Vectors）和<strong>密集向量</strong>（Dense Vectors）优势的搜索技术。它旨在同时利用稀疏向量的关键词精确匹配能力和密集向量的语义理解能力，以克服单一向量检索的局限性，从而在各种搜索场景下提供更准确、更鲁棒的检索结果。</p>
+<h2>一、稀疏向量 vs. 密集向量</h2>
+<h3>1.1 稀疏向量</h3>
+<p><strong>稀疏向量</strong>，也常被称为“词法向量”，是基于词频统计的传统信息检索方法的数学表示。它通常是一个维度极高（与词汇表大小相当）但绝大多数元素为零的向量。它采用精准的“词袋”匹配模型，将文档视为词的集合而不考虑语序和语法，其中向量的每一个维度都直接对应一个具体的词，非零值代表该词在文档中的重要性权重。</p>
+<p>这类向量的经典权重计算方法是 <strong>TF-IDF</strong>（词频-逆文档频率）。在信息检索领域，<strong>BM25</strong>（Best Matching 25）则是基于这种稀疏表示最成功且应用广泛的排序算法之一，其核心公式如下：</p>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>Q</mi><mo>&#x0002C;</mo><mi>D</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><munderover><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">F</mi></mrow><mo stretchy="false">&#x00028;</mo><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo><mi>&#x000B7;</mi><mfrac><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><msub><mi>q</mi><mi>i</mi></msub><mo>&#x0002C;</mo><mi>D</mi><mo stretchy="false">&#x00029;</mo><mi>&#x000B7;</mi><mo stretchy="false">&#x00028;</mo><msub><mi>k</mi><mn>1</mn></msub><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><msub><mi>q</mi><mi>i</mi></msub><mo>&#x0002C;</mo><mi>D</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msub><mi>k</mi><mn>1</mn></msub><mi>&#x000B7;</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>b</mi><mo>&#x0002B;</mo><mi>b</mi><mi>&#x000B7;</mi><mfrac><mrow><mo stretchy="false">&#x0007C;</mo><mi>D</mi><mo stretchy="false">&#x0007C;</mo></mrow><mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">l</mi></mrow></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></mfrac></mrow></math>
+</div>
+<p>其中：</p>
+<ul>
+<li><span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">F</mi></mrow><mo stretchy="false">&#x00028;</mo><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span>：查询词 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>q</mi><mi>i</mi></msub></mrow></math></span> 的逆文档频率，用于衡量词的普遍程度与区分度（越常见的词 IDF 越低；常用非负形式为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>log</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mfrac><mrow><mi>N</mi><mo>&#x02212;</mo><msub><mi>n</mi><mi>t</mi></msub><mo>&#x0002B;</mo><mn>0.5</mn></mrow><mrow><msub><mi>n</mi><mi>t</mi></msub><mo>&#x0002B;</mo><mn>0.5</mn></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></span>，其中 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math></span> 为文档总数，<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>n</mi><mi>t</mi></msub></mrow></math></span> 为包含该词的文档数）。</li>
+<li><span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><msub><mi>q</mi><mi>i</mi></msub><mo>&#x0002C;</mo><mi>D</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>：查询词 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>q</mi><mi>i</mi></msub></mrow></math></span> 在文档 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi></mrow></math></span> 中的词频。</li>
+<li><span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x0007C;</mo><mi>D</mi><mo stretchy="false">&#x0007C;</mo></mrow></math></span>：文档 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi></mrow></math></span> 的长度；<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">l</mi></mrow></mrow></math></span>：集合中所有文档的平均长度。</li>
+<li><span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>k</mi><mn>1</mn></msub><mo>&#x0002C;</mo><mi>b</mi></mrow></math></span>：可调节的超参数。<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>k</mi><mn>1</mn></msub></mrow></math></span> 控制<strong>词频饱和度</strong>（一个词在文档中出现 10 次和 100 次，其重要性增长并非线性），<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi></mrow></math></span> 控制<strong>文档长度归一化</strong>的强度（<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span> 时不考虑长度，<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>1</mn></mrow></math></span> 时完全按相对长度折算）。</li>
+</ul>
+<figure class="concept-figure saturation">
+  <svg viewBox="0 0 580 282" role="img" aria-label="文档等于平均长度且 k1 为 1.2 时，词频从一增至三再到十，得分因子由一增至约一点五七和一点九六，逐渐接近上限二点二">
+    <g fill="none" stroke="currentColor" stroke-width="1" opacity=".45">
+      <path d="M54 20 V232 H548"/>
+      <path d="M54 34H534 M54 142H102V232 M54 90.57H198V232 M54 55.21H534V232" stroke-dasharray="4 4"/>
+    </g>
+    <g fill="currentColor" font-size="15"><text x="45" y="16">词频因子</text><text x="17" y="40">2.2</text><text x="29" y="147">1</text><text x="32" y="237">0</text>
+      <text x="98" y="253">1</text><text x="194" y="253">3</text><text x="525" y="253">10</text><text x="271" y="273">词频</text></g>
+    <polyline points="54.00,232.00 58.80,216.77 63.60,203.71 68.40,192.40 73.20,182.50 78.00,173.76 82.80,166.00 87.60,159.05 92.40,152.80 97.20,147.14 102.00,142.00 106.80,137.30 111.60,133.00 116.40,129.04 121.20,125.38 126.00,122.00 130.80,118.86 135.60,115.93 140.40,113.20 145.20,110.65 150.00,108.25 154.80,106.00 159.60,103.88 164.40,101.89 169.20,100.00 174.00,98.22 178.80,96.53 183.60,94.92 188.40,93.40 193.20,91.95 198.00,90.57 202.80,89.26 207.60,88.00 212.40,86.80 217.20,85.65 222.00,84.55 226.80,83.50 231.60,82.49 236.40,81.52 241.20,80.59 246.00,79.69 250.80,78.83 255.60,78.00 260.40,77.20 265.20,76.43 270.00,75.68 274.80,74.97 279.60,74.27 284.40,73.60 289.20,72.95 294.00,72.32 298.80,71.71 303.60,71.12 308.40,70.55 313.20,70.00 318.00,69.46 322.80,68.94 327.60,68.43 332.40,67.94 337.20,67.46 342.00,67.00 346.80,66.55 351.60,66.11 356.40,65.68 361.20,65.26 366.00,64.86 370.80,64.46 375.60,64.08 380.40,63.70 385.20,63.33 390.00,62.98 394.80,62.63 399.60,62.29 404.40,61.95 409.20,61.63 414.00,61.31 418.80,61.00 423.60,60.70 428.40,60.40 433.20,60.11 438.00,59.83 442.80,59.55 447.60,59.28 452.40,59.01 457.20,58.75 462.00,58.49 466.80,58.24 471.60,58.00 476.40,57.76 481.20,57.52 486.00,57.29 490.80,57.07 495.60,56.85 500.40,56.63 505.20,56.42 510.00,56.21 514.80,56.00 519.60,55.80 524.40,55.60 529.20,55.41 534.00,55.21" stroke="var(--theme-color)" stroke-width="3" fill="none"/>
+    <g fill="var(--deep-green)"><circle cx="102" cy="142" r="4.5"/><circle cx="198" cy="90.57" r="4.5"/><circle cx="534" cy="55.21" r="4.5"/></g>
+    <g fill="currentColor" font-size="16"><text x="115" y="158">1.00</text><text x="209" y="111">1.57</text><text x="478" y="83">1.96</text></g>
+  </svg>
+  <figcaption>图 4-1　BM25 的词频饱和效应。词频增长时，单次新增匹配带来的得分增量越来越小。</figcaption>
+</figure>
+
+<p>以 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x0007C;</mo><mi>D</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x0003D;</mo><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">l</mi></mrow></mrow></math></span> 且取常用值 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>k</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>1.2</mn></mrow></math></span> 为例，词频因子 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><mn>2.2</mn><mi>f</mi></mrow><mrow><mi>f</mi><mo>&#x0002B;</mo><mn>1.2</mn></mrow></mfrac></mrow></math></span> 在词频从 1 次增至 3 次时由 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1.00</mn></mrow></math></span> 升至约 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1.57</mn></mrow></math></span>，即使增至 10 次也仅升至约 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1.96</mn></mrow></math></span>，逐渐逼近上限 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2.2</mn></mrow></math></span>。这种饱和机制能防止高频重复词过度抬高文档得分。</p>
+<p>稀疏向量的主要优点是<strong>可解释性极强</strong>（每个维度对应确切的词）、无需训练、能够实现关键词的精确匹配，对于专业术语、错误码和特定名词的检索效果好。主要缺点是<strong>无法理解语义</strong>——例如无法识别“汽车”和“轿车”是同义词，存在“词汇鸿沟”。</p>
+<h3>1.2 密集向量</h3>
+<p><strong>密集向量</strong>，也常被称为“语义向量”，是通过深度学习模型学习到的数据（如文本、图像）的低维、稠密的浮点数表示。它旨在将原始数据映射到一个连续的“语义空间”中捕捉语义或概念。在理想语义空间中，向量之间的距离和方向代表概念之间的关系，例如 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D42F;</mi><mo stretchy="false">&#x00028;</mo><mtext>国王</mtext><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mi>&#x1D42F;</mi><mo stretchy="false">&#x00028;</mo><mtext>男人</mtext><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mi>&#x1D42F;</mi><mo stretchy="false">&#x00028;</mo><mtext>女人</mtext><mo stretchy="false">&#x00029;</mo><mo>&#x02248;</mo><mi>&#x1D42F;</mi><mo stretchy="false">&#x00028;</mo><mtext>女王</mtext><mo stretchy="false">&#x00029;</mo></mrow></math></span>。其代表包括 Word2Vec、GloVe 以及所有基于 Transformer 的模型（如 BERT、BGE）生成的嵌入。</p>
+<p>密集向量的主要优点是能够理解同义词、近义词和上下文关系，泛化能力强，在语义搜索任务中表现卓越。但缺点也同样明显：可解释性差（每个维度没有直接物理意义），需要大量数据和算力训练，且对精确编号、罕见专名及**未登录词（OOV）**敏感。</p>
+<blockquote>
+<p><strong>OOV（Out-of-Vocabulary）未登录词</strong>：指模型训练时未出现在词汇表中、但在实际使用时遇到的新词（例如早期词表里没有“ChatGPT”）。传统的稀疏向量方法对 OOV 词汇会完全忽略，而现代密集向量模型通过子词分割（如 BPE、WordPiece）能将新词拆成已知子词处理，从而更好地缓解 OOV 问题。此外，如 BGE-M3 等现代模型也开始学习“神经稀疏向量”，为词汇赋予上下文感知的权重。</p>
+</blockquote>
+<h3>1.3 实例对比：稀疏表示 vs. 密集表示</h3>
+<p>稀疏向量在存储时只保存非零值，例如一个 8 维向量 <code>[0, 0, 0, 5, 0, 0, 0, 9]</code> 有两种常见紧凑格式：</p>
+<ul>
+<li><strong>字典 / 键值对</strong>：将非零元素的索引作为键、权重作为值，如 <code>{&quot;3&quot;: 5, &quot;7&quot;: 9}</code>；</li>
+<li><strong>坐标列表（COO）</strong>：表示为 <code>(维度, [索引列表], [值列表])</code>，即 <code>(8, [3, 7], [5, 9])</code>。</li>
+</ul>
+<p>假设在一个包含 5 万个词的词汇表中，“西红柿”在第 88 位、“炒”在第 666 位、“蛋”在第 999 位，BM25 权重分别是 <code>1.2</code>、<code>0.8</code>、<code>1.5</code>，那么“西红柿炒蛋”的稀疏表示在字典格式下是 <code>{&quot;88&quot;: 1.2, &quot;666&quot;: 0.8, &quot;999&quot;: 1.5}</code>，在 COO 格式下是 <code>(50000, [88, 666, 999], [1.2, 0.8, 1.5])</code>。如果用户搜索“番茄炒鸡蛋”，由于“番茄”和“西红柿”在词表中的索引完全不同，稀疏模型就会失灵。</p>
+<p>而预训练语义模型读取“西红柿炒蛋”后输出的是一组低维（如 1024 维）稠密浮点数数组 <code>[0.89, -0.12, 0.77, ..., -0.45]</code>。它的位置会自然靠近“番茄鸡蛋面”“洋葱炒鸡蛋”；即使用户搜索“蛋白质丰富的家常菜”，即便原文没有出现任何相同关键词，密集向量依然有机会成功匹配。实际工程中（如 BGE-M3 同时生成 1024 维密集向量与维度超 25 万、非零占比仅约 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0.0024</mn><mi>&#x00025;</mi></mrow></math></span> 的稀疏向量），两者恰恰形成互补。</p>
+<h2>二、混合检索的原理</h2>
+<p>混合检索通过同时执行多种检索算法（最常见为稀疏倒排检索与密集向量检索），再将两组异构结果集融合成统一的排序列表，以兼顾<strong>精确性</strong>（型号、函数名、专有名词）与<strong>泛化性</strong>（语义同义理解）。</p>
+<h3>2.1 倒数排序融合（Reciprocal Rank Fusion，RRF）</h3>
+<p>BM25 的得分可能高达十位数，而余弦相似度落在 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math></span> 之间，直接相加没有明确意义。<strong>RRF</strong> 完全不关心各路系统的原始得分，只利用每篇文档在各自结果列表中的<strong>排名</strong>来计算融合贡献：</p>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">R</mi><mi mathvariant="normal">F</mi></mrow><mrow><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi></mrow></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><munderover><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>k</mi></mrow></munderover><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">k</mi></mrow><mi>i</mi></msub><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mi>c</mi></mrow></mfrac></mrow></math>
+</div>
+<p>其中 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></span> 是待评分文档，<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> 是检索路数，<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">k</mi></mrow><mi>i</mi></msub><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> 是文档 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></span> 在第 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi></mrow></math></span> 路中的排名（若未出现在该路召回中则该项贡献为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0</mn></mrow></math></span>），<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi></mrow></math></span> 是一个平滑常数（通常设为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>60</mn></mrow></math></span>），用于降低高排名之间的绝对权重差距，让融合排序更稳健；<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi></mrow></math></span> 越大排序越平滑，多路同时出现的影响力越突出。</p>
+<p>用一组取 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi><mo>&#x0003D;</mo><mn>60</mn></mrow></math></span> 的双路名次示例可以直观看到效果：</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>文档</th>
+<th style="text-align:center">关键词名次</th>
+<th style="text-align:center">语义名次</th>
+<th>融合计算式</th>
+<th style="text-align:center">RRF 得分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>甲</td>
+<td style="text-align:center">1</td>
+<td style="text-align:center">未出现</td>
+<td><span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><mn>61</mn></mrow></math></span></td>
+<td style="text-align:center"><span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0.01639</mn></mrow></math></span></td>
+</tr>
+<tr>
+<td>乙</td>
+<td style="text-align:center">2</td>
+<td style="text-align:center">1</td>
+<td><span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><mn>62</mn><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>61</mn></mrow></math></span></td>
+<td style="text-align:center"><span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0.03252</mn></mrow></math></span></td>
+</tr>
+<tr>
+<td>丙</td>
+<td style="text-align:center">3</td>
+<td style="text-align:center">2</td>
+<td><span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><mn>63</mn><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>62</mn></mrow></math></span></td>
+<td style="text-align:center"><span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0.03200</mn></mrow></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>甲虽然在关键词路拿了第一，却未进入语义路，总分落后于两路兼顾的乙和丙。</p>
+<p><strong>一个常见的反直觉现象思考：</strong> 为什么有时一篇文档（比如在实测“悬崖上的巨龙”查询时，某条在密集检索和稀疏检索中<strong>都稳居第 3 名</strong>的文档），在 RRF 混合检索后反而可能跌到<strong>第 5 名</strong>？答案就藏在公式里：RRF 不看单路名次的对称平均，而是奖励排名越靠前带来的非线性增量（或受各路 <code>top_k</code> 候选截断范围影响）。当另外两篇文档分别在某一路排到第 1 名、在另一路排到第 4/5 名（或者在其中一路凭极高单路名次叠加另一路的靠后候选）时，它们的 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mn>1</mn></msub><mo>&#x0002B;</mo><mn>60</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mn>2</mn></msub><mo>&#x0002B;</mo><mn>60</mn><mo stretchy="false">&#x00029;</mo></mrow></math></span> 之和依然可能反超“双路第 3”的 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mo>&#x0002F;</mo><mn>63</mn></mrow></math></span>！这说明 RRF 虽无需校准尺度，却也会丢失原始分数差距的强弱信息。</p>
+<h3>2.2 加权线性组合</h3>
+<p>如果先将各路得分归一化到相同区间（如 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math></span>），就可以按权重参数 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi><mo>&#x02208;</mo><mo stretchy="false">[</mo><mn>0</mn><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math></span> 进行线性组合：</p>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mrow><mi mathvariant="normal">H</mi><mi mathvariant="normal">y</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi></mrow><mrow><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi></mrow></mrow></msub><mo>&#x0003D;</mo><mi>&#x003B1;</mi><mi>&#x000B7;</mi><msub><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi></mrow><mrow><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi></mrow></mrow></msub><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>&#x003B1;</mi><mo stretchy="false">&#x00029;</mo><mi>&#x000B7;</mi><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi></mrow><mrow><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi></mrow></mrow></msub></mrow></math>
+</div>
+<p>调整 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi></mrow></math></span> 即可灵活调节语义与关键词的比重（如电商商品检索调低 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi></mrow></math></span> 偏向精确关键词，开放问答调高 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi></mrow></math></span> 侧重语义）。这种方式能保留分值分布细节，但高度依赖分数归一化方式、缺失候选的补零策略以及超参数调优。</p>
+<h3>2.3 混合检索的优势与局限</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>优势</th>
+<th>局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>召回率与准确率高</strong>：同时捕获关键词与语义，显著优于单一检索</td>
+<td><strong>计算与存储开销大</strong>：需同时维护并查询稀疏与密集两套索引</td>
+</tr>
+<tr>
+<td><strong>灵活性强</strong>：可通过融合策略与权重调整适应不同业务需求</td>
+<td><strong>参数调试复杂</strong>：权重 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi></mrow></math></span>、常数 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi></mrow></math></span> 与各路初筛截断数需实验调优</td>
+</tr>
+<tr>
+<td><strong>容错性好</strong>：关键词匹配可部分弥补模型对拼写误差或罕见词的盲区</td>
+<td><strong>可解释性仍是挑战</strong>：若两路同时漏掉证据，任何融合都无法找回</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>延伸阅读</strong>　<a href="https://www.elastic.co/blog/practical-bm25-part-2-the-bm25-algorithm-and-its-variables">BM25 算法与变量解析</a> 与 <a href="https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf">Cormack 等人的 RRF 原始论文</a>。</p>
+<hr />
+</section>
+<section class="unit" data-route="/chapter4/02" data-chapter="第四章 检索优化" data-title="第二节 查询构建"><h1><a class="anchor" href="#/chapter4/02"><span>第二节 查询构建</span></a></h1><p>在实际应用中，数据往往不只是无结构的纯文本，还包括带有时间、作者、观看量等元数据的半结构化文档，以及关系复杂的图数据。用户的提问也经常包含精确过滤条件或实体关系路径。<strong>查询构建</strong>（Query Construction）正是利用大语言模型的理解能力，将自然语言查询“翻译”成针对特定数据源的结构化过滤条件或查询语言。</p>
+<figure class="wiki-figure"><img src="assets/images/4_2_1.webp" alt="查询构建在高级 RAG 流程中的位置" loading="lazy"><figcaption>查询构建在高级 RAG 流程中的位置</figcaption></figure>
+<h2>一、文本到元数据过滤器</h2>
+<p>构建向量索引时，我们常会为文本块附加来源、发布日期、作者、时长等标量元数据。<strong>自查询检索器</strong>（Self-Query Retriever）能够把一句自然语言自动拆解为两部分：一部分是用于语义匹配的<strong>查询字符串</strong>，另一部分是用于精确筛选的<strong>元数据过滤器</strong>（例如将“关于 2022 年发布的机器学习论文”拆解为查询 <code>&quot;机器学习的论文&quot;</code> + 过滤条件 <code>year == 2022</code>）。</p>
+<h3>1.1 自查询检索器的工作流程与边界</h3>
+<p>以对一批 B 站视频（预处理提取了 <code>title</code>、<code>author</code>、<code>view_count</code>、<code>length</code> 等扁平字段）使用 <code>SelfQueryRetriever</code> 为例，其核心由三步驱动：</p>
+<ol>
+<li><strong>配置元数据字段（<code>AttributeInfo</code>）</strong>：向模型提供每个字段的名称、数据类型和清晰无歧义的自然语言描述（例如明确“视频长度，以秒为单位的整数”）。这份描述是模型理解过滤规则的蓝图。</li>
+<li><strong>创建查询构造链与内置翻译器</strong>：传入 LLM（通常将 <code>temperature</code> 设为 <code>0</code>，消除随机性以保证结构化转换稳定可复现）、文档内容简介与字段蓝图，生成通用的中间查询对象；再由针对具体向量库（如 Chroma、Milvus）的内置翻译器转换为原生过滤表达式。</li>
+<li><strong>执行复合查询</strong>：同时向向量数据库发起语义匹配与标量过滤（例如“时长大于 600 秒的视频”被准确翻译为 <code>filter=Comparison(GT, 'length', 600)</code>）。</li>
+</ol>
+<p><strong>值得深思的边界问题：</strong> 在上述视频检索示例中，如果用户提问**“时间最短的视频”**，<code>SelfQueryRetriever</code> 往往会生成 <code>query=' '</code>, <code>filter=None</code>, <code>limit=1</code>，从而返回错误结果！为什么？</p>
+<p>原因在于：<strong>标准元数据过滤器只能表达“满足某条件的子集筛选”（如 <code>length &lt; 600</code>、<code>author == '...'</code>），而“时间最短”“播放量最高”属于跨全部样本的“全局极值排序”（<code>ORDER BY length ASC LIMIT 1</code>）</strong>。当结构化查询语言只支持谓词过滤而不支持全局排序算子时，自查询检索器便无从表达“最短”。这个局限将在第四节通过提示工程生成排序指令来解决。</p>
+<h2>二、文本到 Cypher（Text-to-Cypher）</h2>
+<p>除了扁平化的元数据，查询构建还能应用于图数据库。<strong>Cypher</strong> 是图数据库（如 Neo4j）中最常用的声明式查询语言，地位类似关系数据库的 SQL。它用直观的括号与箭头模式匹配节点、有向关系与属性，例如 <code>(:Person {name:&quot;陈老师&quot;})-[:AUTHORED]-&gt;(:Paper)&lt;-[:AUTHORED]-(coauthor:Person)</code> 便描述了“与陈老师共同署名发表过同一篇论文的其他作者”。</p>
+<figure class="concept-figure">
+  <div class="relation">
+    <strong>陈老师</strong><span>署名<b>⟶</b></span>
+    <strong>论文甲</strong><span>署名<b>⟵</b></span><strong>另一位作者</strong>
+  </div>
+  <figcaption>图 4-2　两位作者分别连接到同一篇论文。这个结构表达了共同署名关系。</figcaption>
+</figure>
+
+<p><strong>Text-to-Cypher</strong> 的典型工作流程是：</p>
+<ol>
+<li>接收用户的自然语言问题；</li>
+<li>模型依据预先提供的图谱模式（Node 标签、Relationship 方向及属性 Schema），将问题翻译为精准的 Cypher 查询语句；</li>
+<li>在图数据库上执行该查询，获取确定性的子图或关系路径结果；</li>
+<li>（可选）将结构化查询结果再次交由 LLM 组织成通顺的自然语言回答。</li>
+</ol>
+<p>由于生成精确的 Cypher 对模式理解、边方向以及实体名称对齐要求极高，实际中通常选用推理能力较强的模型，并常配合向量检索或元数据过滤协同工作。</p>
+<p><strong>延伸阅读</strong>　<a href="https://blog.langchain.ac.cn/query-construction/">LangChain 查询构建指南</a> 与 <a href="https://neo4j.com/docs/cypher-manual/current/patterns/">Neo4j Cypher 图模式文档</a>。</p>
+<hr />
+</section>
+<section class="unit" data-route="/chapter4/03" data-chapter="第四章 检索优化" data-title="第三节 Text2SQL"><h1><a class="anchor" href="#/chapter4/03"><span>第三节 Text2SQL</span></a></h1><h2>一、什么是 Text2SQL？</h2>
+<p>在企业业务世界中，大量核心数据存放在关系型数据库（如 MySQL、PostgreSQL、SQLite）中。<strong>文本到 SQL</strong>（Text-to-SQL，简称 Text2SQL）旨在打破人与结构化数据之间的语言障碍，利用大语言模型将自然语言问题直接翻译为可在数据库上执行的 SQL 查询语句。</p>
+<p>RAG 在这里体现了一种巧妙的架构复用：<strong>RAG 检索的不是业务数据的答案本身，而是关于数据库结构、字段含义与历史 SQL 示例的“知识库”</strong>；最终的计数、求和、排行等精确数字，则由数据库引擎对全量业务表实际执行 SQL 计算得出。</p>
+<figure class="wiki-figure"><img src="assets/images/4_3_1.webp" alt="Text-to-SQL 将自然语言翻译为数据库查询" loading="lazy"><figcaption>Text-to-SQL 将自然语言翻译为数据库查询</figcaption></figure>
+<h2>二、业务挑战与自然语言到模式之间的距离</h2>
+<p>把一句看似简单的提问（比如“上个月的销售冠军是谁？”）转化成正确 SQL，背后隐藏着显著的技术挑战：</p>
+<ul>
+<li><strong>“幻觉”问题</strong>：模型容易凭猜测虚构出数据库中根本不存在的表名或字段名，导致 SQL 语法执行报错。</li>
+<li><strong>对数据库结构与关联粒度的理解不足</strong>：模型必须准确理解表结构、主外键与数据粒度才能写对 <code>JOIN</code> 和聚合子句。例如订单主表一行代表一笔订单，明细表一行代表一种商品；一笔 300 元的订单在明细表有三行。若两表直接 <code>JOIN</code> 后未去重就对订单总额求和，总额会被放大三倍变成 900 元——而数据库完全不会把这种语义错误当成语法报错。</li>
+<li><strong>用户输入的模糊性与业务口径歧义</strong>：“销售冠军”究竟按订单笔数、成交总额还是扣除退款后的净额？“上个月”依据下单时间还是支付时间？遇到并列第一如何处理？这些业务口径很少直接写在提问或列名里。</li>
+</ul>
+<blockquote>
+<p>💡 一条 SQL 能执行，只说明数据库接受了它的语法；它是否符合业务含义，还取决于统计对象、关联粒度、时间范围与聚合口径。</p>
+</blockquote>
+<h2>三、RAG 怎样帮助生成 SQL？与核心优化策略</h2>
+<p>面对上述挑战，业界总结出四层递进的优化策略：</p>
+<ol>
+<li><strong>提供精确的数据库模式（DDL）</strong>：给出相关表的 <code>CREATE TABLE</code> 定义，让模型明确表名、列名、数据类型与主外键约束。</li>
+<li><strong>提供少量高质量示例（Few-shot）</strong>：在 Prompt 中加入“问题 → SQL”范例，传授分组、排序和日期计算模式。</li>
+<li><strong>利用 RAG 构建 SQL 专属知识库</strong>：当数据库包含数十上百张表时，将全部 DDL 塞进上下文会浪费空间并诱发干扰。借鉴 RAGFlow 方案，可为数据库构建向量知识库，统一存储三类知识并按 <code>type</code> 区分：
+<ul>
+<li><strong>DDL 知识</strong>：表结构定义与约束；</li>
+<li><strong>表与字段描述知识</strong>：业务语义解释与同义词映射（如将“花费”映射到 <code>cost</code> 字段）；</li>
+<li><strong>Q-SQL 问答示例知识</strong>：历史沉淀的复杂 <code>JOIN</code>、<code>GROUP BY</code> 或子查询配对样本。</li>
+</ul>
+</li>
+<li><strong>错误修正与反思（Error Correction and Reflection）</strong>：尝试执行生成的 SQL，若数据库返回语法或字段错误，将错误信息反馈给模型促使其反思修复并重试。</li>
+</ol>
+<h2>四、三模块架构设计与完整流程推演</h2>
+<p>参考基于 RAGFlow 方案的轻量级 Text2SQL 框架设计，系统职责清晰地划分为三个协作模块：</p>
+<figure class="wiki-figure"><img src="assets/images/4_3_2.webp" alt="基于知识库的 Text2SQL 框架工作流程" loading="lazy"><figcaption>基于知识库的 Text2SQL 框架工作流程</figcaption></figure>
+<ul>
+<li><strong>知识库模块</strong>：将 DDL、Q-SQL 示例和表业务描述统一向量化存入 Milvus 集合（用 <code>type</code> 字段标识类型），收到提问后检索出最相关的 Top-K 条知识。</li>
+<li><strong>SQL 生成与修复模块</strong>：将召回结果按 <strong>“=== 表结构信息 === → === 表和字段描述 === → === 查询示例 ===”</strong> 的逻辑分层拼装为结构化上下文，配合 <code>temperature=0</code> 生成确定性 SQL；若执行失败，则带着 <code>original_sql</code> 与 <code>error_message</code> 触发 <code>fix_sql</code> 修复。</li>
+<li><strong>代理协调与安全执行模块</strong>：编排“检索 → 生成 → 带上限重试（如 <code>max_retry_count = 3</code>）执行”闭环；在执行前进行安全防护——例如为 <code>SELECT</code> 语句自动追加 <code>LIMIT</code> 行数限制防止大数据量拖垮服务，并强制只读权限。</li>
+</ul>
+<p><strong>以 <code>users</code> 表查询“年龄大于 30 的用户有哪些”为例推演完整流转：</strong></p>
+<ol>
+<li><strong>知识库检索</strong>：召回 <code>users</code> 表的 DDL（含 <code>id, name, email, age, city</code>）、字段描述（<code>age</code> 为整数年龄）以及相似示例（“查询年龄超过 25 岁的用户” → <code>SELECT * FROM users WHERE age &gt; 25</code>）；</li>
+<li><strong>SQL 生成</strong>：模型对照结构与示例模式，将阈值替换为 <code>30</code>，输出 <code>SELECT * FROM users WHERE age &gt; 30</code>；</li>
+<li><strong>安全执行与结果返回</strong>：执行器自动补全上限为 <code>LIMIT 100</code>，SQLite 引擎逐行检查后精准筛出李四（32岁）、赵六（35岁）两条记录并返回结构化 JSON。</li>
+</ol>
+<p><strong>为什么有时不直接使用黑盒封装的 Text2SQL 框架？</strong> 高度封装的工具出现结果异常时，往往存在<strong>黑盒调试难题</strong>——难以定位究竟是知识库漏召回了关联表、上下文口径缺失，还是模型生成或执行阶段出错。拆解成清晰的“知识库 + 生成器 + 代理”三层结构，才能实现精准观测与逐环优化。</p>
+<p><strong>延伸阅读</strong>　<a href="https://python.langchain.com/docs/tutorials/sql_qa/">LangChain Text-to-SQL 教程</a>、<a href="https://ragflow.io/blog/implementing-text2sql-with-ragflow">RAGFlow Text2SQL 实践思路</a>、<a href="https://arxiv.org/abs/1911.04942">RAT-SQL 模式链接研究</a> 与 <a href="https://arxiv.org/abs/2308.15363">LLM Text-to-SQL 评测基准</a>。</p>
+<hr />
+</section>
+<section class="unit" data-route="/chapter4/04" data-chapter="第四章 检索优化" data-title="第四节 查询重构与分发"><h1><a class="anchor" href="#/chapter4/04"><span>第四节 查询重构与分发</span></a></h1><p>用户的原始问题往往不是最优的检索输入——它可能过于口语化、承接上文代词、包含多重子意图，或与文档措辞存在偏差。因此需要在检索之前对查询进行预处理，即<strong>查询翻译</strong>（Query Translation）与<strong>查询路由</strong>（Query Routing）。</p>
+<h2>一、查询翻译</h2>
+<p>查询翻译的目标是弥合用户自然语言提问与文档库存储信息之间的“语义鸿沟”。</p>
+<h3>1.1 基于提示工程的改写与指令提取</h3>
+<p>在多轮对话中，“它支持快充吗？”脱离前文就失去了指代对象，利用提示工程可以消解指代并还原完整检索问句（同时建议保留原问，防止错误改写把检索带偏）。</p>
+<p>更进一步，针对第二节 <code>SelfQueryRetriever</code> 无法处理的“时间最短的视频”这类<strong>极值排序查询</strong>，可以让 LLM 充当结构化指令生成器：要求模型直接分析意图并输出严格 JSON 排序指令（如将“时间最短的视频”转为 <code>{&quot;sort_by&quot;: &quot;length&quot;, &quot;order&quot;: &quot;asc&quot;}</code>，将“播放量最高的视频”转为 <code>{&quot;sort_by&quot;: &quot;view_count&quot;, &quot;order&quot;: &quot;desc&quot;}</code>），随后由程序代码依据指令对文档集合执行确定性排序。这就把 LLM 从单纯的“文本改写员”提升为了能生成可执行计划的“智能调度员”。</p>
+<h3>1.2 多查询与问题分解（Multi-query）</h3>
+<p>当用户提出复杂问题时，直接用整句话去检索往往只能命中其中某一个侧面。两种策略分别从不同维度化解这一难题：</p>
+<ul>
+<li><strong>多查询扩展</strong>：针对同一个信息需求，从不同角度生成多条等价改写并行检索，提高单意图的召回率；</li>
+<li><strong>问题分解</strong>：将包含多个子主题的复合问题拆分成多个更简单、具体的子问题，分别检索后再合并去重形成全面上下文。</li>
+</ul>
+<p><strong>经典示例：</strong></p>
+<ul>
+<li><strong>原始问题</strong>：“在《流浪地球》中，刘慈欣对人工智能和未来社会结构有何看法？”</li>
+<li><strong>分解后的子问题</strong>：①“《流浪地球》中描述的人工智能技术有哪些？” ②“《流浪地球》中描绘的未来社会是怎样的？” ③“刘慈欣关于人工智能的观点是什么？”</li>
+</ul>
+<h3>1.3 退步提问（Step-back Prompting）</h3>
+<p><a href="https://arxiv.org/abs/2310.06117"><strong>退步提问</strong></a>是由 Google DeepMind 提出的推理与检索增强技巧。当面对细节繁多、参数具体的问题时，模型直接作答（哪怕使用思维链）也很容易出错。退步提示通过两步引导模型先“退后一步”：</p>
+<ol>
+<li><strong>抽象化</strong>：引导 LLM 从具体问题中生成一个更高层次、更概括的“退步问题”（Step-back Question），探寻背后的通用原理或核心概念；</li>
+<li><strong>结合原理推理</strong>：先检索或获取“退步问题”的答案（如物理定律、通用规则），再将其作为高层上下文与具体条件结合，推导出最终答案。</li>
+</ol>
+<p><strong>经典示例：</strong> 面对“如果理想气体的温度增加 2 倍，体积增加 8 倍，其压力会如何变化？”，先退一步提出“这个问题背后的物理原理是什么？”，得到理想气体定律 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><mi>V</mi><mo>&#x0003D;</mo><mi>n</mi><mi>R</mi><mi>T</mi></mrow></math></span>；再代入具体倍数变化，即可稳健推出压力变为原来的 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><mn>4</mn></mrow></math></span>。对于“为什么某款电池在冬天续航明显变短？”同样可以先抽象检索“温度如何影响电池可用容量”的原理，再结合该产品参数作答。</p>
+<figure class="wiki-figure"><img src="assets/images/4_4_1.webp" alt="“退步提示”与“思维链”对比图" loading="lazy"><figcaption>“退步提示”与“思维链”对比图</figcaption></figure>
+<h3>1.4 假设性文档嵌入（HyDE）</h3>
+<p><a href="https://arxiv.org/abs/2212.10496"><strong>假设性文档嵌入</strong></a>（Hypothetical Document Embeddings，HyDE）是一种无需微调即可显著提升向量检索质量的改写技术。它瞄准了一个核心痛点：<strong>用户的查询通常简短、关键词有限且为疑问句式，而知识库里的文档却内容详实、上下文丰富</strong>，两者在向量空间中存在“问与答的不对称鸿沟”。</p>
+<figure class="wiki-figure"><img src="assets/images/4_4_2.webp" alt="假设性文档嵌入（HyDE）工作流程" loading="lazy"><figcaption>假设性文档嵌入（HyDE）工作流程</figcaption></figure>
+<p>HyDE 的工作流程分为三步：</p>
+<ol>
+<li><strong>生成</strong>：调用生成式 LLM 根据用户查询，写出一篇“看起来能够完美回答该问题的假设性文档”（不需要保证事实 100% 精准，只需在专业词汇和语义结构上像一份理想答案）；</li>
+<li><strong>编码</strong>：将这段内容详实的假设性文档送入对比编码器（如 Contriever）转为向量；</li>
+<li><strong>检索</strong>：拿这个假设性文档的向量去向量数据库里匹配最相似的<strong>真实文档</strong>，再由真实文档支撑最终回答。</li>
+</ol>
+<p>通过这种方式，HyDE 把困难的“短查询 → 长文档”匹配，巧妙转化为了相对容易的“文档 → 文档”匹配。同时需注意其适用边界：如果领域高度私有或生僻，大模型凭空生成的假设文档若包含严重跑偏的术语，也可能把搜索方向引歪。</p>
+<h2>二、查询路由（Query Routing）</h2>
+<p>当系统接入了多种数据源或具备多种处理流水线时，需要一个“智能调度中心”在检索前动态选择最佳路径，替代脆弱的硬编码规则。查询路由主要有三类典型场景：</p>
+<ol>
+<li><strong>数据源路由</strong>：如“最新款手机有什么功能？”路由到产品文档向量库；“我上次订购了什么？”路由到 SQL 数据库（Text2SQL）；“A 公司和 B 公司的投资关系如何？”路由到企业知识图谱。</li>
+<li><strong>组件路由</strong>：简单 FAQ 直接走快速向量检索以省时省钱；复杂多步任务路由至智能体（Agent）执行。</li>
+<li><strong>提示模板路由</strong>：数学问题匹配分步推理模板，代码问题匹配代码专用模板。</li>
+</ol>
+<p>实现查询路由主要有两种主流技术方案（LangChain 中常配合声明式管道语法 <code>LCEL</code> 或函数包装实现，LlamaIndex 则通过 <code>RouterQueryEngine</code> 管理一组带描述的 <code>QueryEngineTool</code> 并由 Selector 择优调度）：</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>路由实现方式</th>
+<th>核心判断机制</th>
+<th>优势与局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>基于 LLM 的意图识别</strong>（逻辑路由）</td>
+<td>在提示词或结构化选择器中列出各路由名称与功能描述，让大模型对问题分类输出决策标签</td>
+<td>语义理解极强，能应对复杂混合意图；但增加了一次 LLM 推理延迟与成本</td>
+</tr>
+<tr>
+<td><strong>基于嵌入相似性的路由</strong>（语义路由）</td>
+<td>预先为每个路由撰写典型描述或示例句并编码成向量，在线计算问题向量与各路由描述的余弦相似度，选最高者</td>
+<td>仅需向量编码与点积，延迟低至毫秒级、成本极低；效果依赖各路由描述之间的区分度</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="wiki-figure"><img src="assets/images/4_4_3.webp" alt="基于 LLM 意图识别的逻辑路由示意图" loading="lazy"><figcaption>基于 LLM 意图识别的逻辑路由示意图</figcaption></figure>
+<figure class="wiki-figure"><img src="assets/images/4_4_4.webp" alt="基于嵌入相似性的语义路由示意图" loading="lazy"><figcaption>基于嵌入相似性的语义路由示意图</figcaption></figure>
+<p><strong>延伸阅读</strong>　<a href="https://arxiv.org/abs/2310.06117">Step-back Prompting 原始论文</a>、<a href="https://arxiv.org/abs/2212.10496">HyDE 原始论文</a> 与 <a href="https://zilliz.com.cn/blog/improve-rag-and-information-retrieval-with-hyde-hypothetical-document-embeddings">Zilliz HyDE 技术解读</a>。</p>
+<hr />
+</section>
+<section class="unit" data-route="/chapter4/05" data-chapter="第四章 检索优化" data-title="第五节 检索进阶技术"><h1><a class="anchor" href="#/chapter4/05"><span>第五节 检索进阶技术</span></a></h1><p>基础单轮检索往往存在固有局限：最相关的文档未必稳居结果顶端，且召回的文本块里常混杂大量无关背景噪音。为了构建高精度生产级 RAG，需要在初筛之后引入<strong>重排序</strong>、<strong>上下文压缩</strong>与<strong>检索校正</strong>。</p>
+<figure class="wiki-figure"><img src="assets/images/4_5_1.webp" alt="高级检索技术流程与组件概览" loading="lazy"><figcaption>高级检索技术流程与组件概览</figcaption></figure>
+<h2>一、重排序（Re-ranking）</h2>
+<p>检索流程通常采用“第一阶段快速宽泛召回（如 Top-20 / Top-50）→ 第二阶段精细重排序（精选 Top-5）”的漏斗架构。</p>
+<figure class="concept-figure">
+  <div class="rank-question">问题　“电脑合盖后为什么还在耗电？”</div>
+  <div class="rank-row"><strong>双路初筛</strong><span>BM25：电池功耗</span><span class="match-topic">语义：合盖待机</span><span>语义：充电功率</span></div>
+  <div class="rank-row"><strong>融合排序</strong><span>甲　电池容量</span><span class="match-topic">乙　合盖待机</span><span>丙　充电功率</span></div>
+  <div class="rank-row"><strong>模型重排</strong><span class="match-topic">乙　合盖待机</span><span>甲　电池容量</span><span>丙　充电功率</span></div>
+  <figcaption>图 4-3　混合召回结合词法与语义扩大覆盖，重排模型再细粒度交互比较问题与全文，决定最终送入上下文的顺序。</figcaption>
+</figure>
+
+<h3>1.1 RRF 与模型重排的差异</h3>
+<p>第一节介绍的 RRF 是一种高效的零样本排名融合方法，但它仅依赖多路榜单的名次数字，不读取正文内容。若想精确分辨“拆封后允许退货”与“拆封后不允许退货”这种细微语义差别，必须让能够阅读问题与文档全文的模型参与重排。</p>
+<h3>1.2 RankLLM / 基于大模型的重排</h3>
+<p><strong>RankLLM</strong> 代表一类直接利用大语言模型充当重排器的方法：既然最终由 LLM 阅读上下文作答，它自身也具备极强的相关性判断能力。按组织方式可分为逐条打分（Pointwise）、两两对比（Pairwise）以及列表整体排序（Listwise）——例如通过精心设计的提示词将问题与 10 篇带编号的候选文档摘要一同喂给模型，要求其剔除无关文档并按 <code>Doc: 9, Relevance: 7</code> 格式输出排序与 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mi>&#x0007E;</mi><mn>10</mn></mrow></math></span> 分相关性评分。列表式重排能横向比较候选，但受限于大模型上下文容量、候选顺序位置偏见及较高的推理成本。</p>
+<figure class="wiki-figure"><img src="assets/images/4_5_2.webp" alt="RankLLM 基于大模型的列表重排示意图" loading="lazy"><figcaption>RankLLM 基于大模型的列表重排示意图</figcaption></figure>
+<h3>1.3 Cross-Encoder（交叉编码器）重排</h3>
+<p><strong>Cross-Encoder</strong>（如 <code>ms-marco-MiniLM-L-12-v2</code>、<code>bge-reranker</code> 系列）能在工业界提供出色的在线精排精度。与双编码器（Bi-Encoder）各自独立编码不同，Cross-Encoder 将查询和每一篇候选文档用 <code>[SEP]</code> 拼接成单一输入序列：</p>
+<pre><code class="language-text">[CLS] query [SEP] document [SEP]
+</code></pre>
+<p>送入同一个 Transformer 编码器内部进行全双向交叉自注意力计算，直接输出一个代表相关性的分数（通常在 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0</mn><mi>&#x0007E;</mi><mn>1</mn></mrow></math></span> 之间）。标准四步流程为：<strong>初步检索召回 Top-50 → 查询与每篇候选两两配对 → 对每对输入独立执行一次完整推理打分 → 按新分数重排</strong>。</p>
+<figure class="wiki-figure"><img src="assets/images/4_5_3.svg" alt="Cross-Encoder 交叉编码器重排工作流程" loading="lazy"><figcaption>Cross-Encoder 交叉编码器重排工作流程</figcaption></figure>
+<p>这种机制让查询的每一个词元都能和文档的每一个词元深度交互（精度极高的来源），但也决定了一旦问题到来，必须对 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math></span> 篇候选执行 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math></span> 次独立的模型推理（延迟较高的原因，无法像双编码器那样提前离线算好文档向量）。</p>
+<h3>1.4 ColBERT 与“后期交互”（Late Interaction）</h3>
+<p><strong>ColBERT</strong>（Contextualized Late Interaction over BERT）巧妙地在 Cross-Encoder 的高精度与双编码器的高效率之间取得了平衡，提出了**“后期交互”**架构：</p>
+<ol>
+<li><strong>独立编码</strong>：分别独立编码查询与文档（因此文档的向量表示依然可以提前离线算好存储！），但不同于单向量模型只留一个 <code>[CLS]</code> 或均值池化向量，ColBERT <strong>保留了每一个有效词元经过上下文编码并归一化后的向量</strong>；</li>
+<li><strong>后期交互（MaxSim）</strong>：查询时，对查询中的每一个词元向量 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x1D42A;</mi><mi>i</mi></msub></mrow></math></span>，在文档的所有词元向量 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x0007B;</mo><msub><mi>&#x1D41D;</mi><mn>1</mn></msub><mo>&#x0002C;</mo><mo>&#x02026;</mo><mo>&#x0002C;</mo><msub><mi>&#x1D41D;</mi><mi>n</mi></msub><mo stretchy="false">&#x0007D;</mo></mrow></math></span> 中寻找余弦相似度最大的一项；</li>
+<li><strong>分数聚合</strong>：将所有查询词元获得的最大相似度相加，得出总相关性得分：</li>
+</ol>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>S</mi><mo stretchy="false">&#x00028;</mo><mi>q</mi><mo>&#x0002C;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><munderover><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>m</mi></mrow></munderover><msub><mo>max</mo><mrow><mn>1</mn><mo>&#x02264;</mo><mi>j</mi><mo>&#x02264;</mo><mi>n</mi></mrow></msub><msubsup><mi>&#x1D42A;</mi><mi>i</mi><mo>&#x022A4;</mo></msubsup><msub><mi>&#x1D41D;</mi><mi>j</mi></msub></mrow></math>
+</div>
+<p>通过 MaxSim，ColBERT 既避免了昂贵的联合交叉编码，又捕捉到了比单向量模型精细得多的词元级局部匹配，代价则是每篇文档需存储多条词元向量，带来额外的存储空间与矩阵点积开销。ColBERT 既可做重排器，也可直接承担检索职责。</p>
+<h3>1.5 四种重排方法对比</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>特性</th>
+<th>RRF</th>
+<th>RankLLM</th>
+<th>Cross-Encoder</th>
+<th>ColBERT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>核心机制</strong></td>
+<td>融合多路排名名次</td>
+<td>LLM 阅读摘要直接生成排序列表</td>
+<td>联合编码查询与文档，计算单一相关分</td>
+<td>独立编码保留多向量，后期 MaxSim 交互</td>
+</tr>
+<tr>
+<td><strong>计算成本</strong></td>
+<td>极低（简单数学计算）</td>
+<td>较高（大模型推理延迟与 API 费用）</td>
+<td>高（需对候选执行 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math></span> 次联合模型前向）</td>
+<td>中等（向量矩阵点积计算，文档可预编码）</td>
+</tr>
+<tr>
+<td><strong>交互粒度</strong></td>
+<td>无（仅名次层面）</td>
+<td>概念 / 语义级全局比较</td>
+<td>全序列交叉词元级（Query-Doc Pair）</td>
+<td>词元级后期匹配</td>
+</tr>
+<tr>
+<td><strong>适用场景</strong></td>
+<td>多路召回结果零样本融合</td>
+<td>高价值复杂语义理解场景</td>
+<td>Top-K 精排</td>
+<td>大规模 Top-K 重排或直接多向量检索</td>
+</tr>
+</tbody>
+</table></div>
+<h2>二、上下文压缩（Compression）</h2>
+<p>初步召回的文本块往往虽然整体相关，但内部包含大量冗余噪音。直接喂给 LLM 不仅增加成本与延迟，还易引发“中间迷失”。<strong>上下文压缩</strong>在检索后、生成前做“提纯”，主要通过两种路径实现：</p>
+<ul>
+<li><strong>内容提取（Extraction）</strong>：从文本块中只抽出与查询最相关的句子或核心段落（如 LangChain 的 <code>LLMChainExtractor</code>，或 LlamaIndex 的 <code>SentenceEmbeddingOptimizer</code>——将文档拆句后仅保留与查询向量相似度最高的句子）；</li>
+<li><strong>文档过滤（Filtering）</strong>：对整个候选文档做精确相关度判断，直接丢弃不相关的块（如利用 LLM 判断的 <code>LLMChainFilter</code>，或计算向量相似度阈值过滤的 <code>EmbeddingsFilter</code>）。</li>
+</ul>
+<p>工程中还可以利用类似 <code>DocumentCompressorPipeline</code> 的机制将**“重排 + 压缩”串联成一条后处理流水线**（例如先由 <code>ColBERTReranker</code> 精选排序，再交由 <code>LLMChainExtractor</code> 抽句压缩）。压缩时也需防范去重遗漏与过度裁剪把“主句和例外条件”切散的风险。</p>
+<h2>三、检索校正（Corrective RAG，CRAG）</h2>
+<p>传统 RAG 隐含着一个危险前提：“检索回来的文档总是相关且可靠的。”然而在现实中，内部知识库可能并未覆盖当前问题，检索器可能返回过时、跑偏甚至完全无关的文档。将这些“有毒上下文”直接送给大模型，几乎必然诱发幻觉。</p>
+<p>Yan 等人在 2024 年提出的<a href="https://arxiv.org/abs/2401.15884"><strong>校正检索</strong></a>（Corrective Retrieval Augmented Generation，CRAG）引入了“自我评估与纠偏”机制，形成**“检索—评估—行动”（Retrieve–Assess–Act）**三阶段闭环（在工程上常利用如 <code>LangGraph</code> 等支持条件分支与循环的状态图编排实现）：</p>
+<figure class="wiki-figure"><img src="assets/images/4_5_4.webp" alt="Corrective RAG（C-RAG）检索—评估—行动工作流程" loading="lazy"><figcaption>Corrective RAG（C-RAG）检索—评估—行动工作流程</figcaption></figure>
+<ol>
+<li><strong>检索（Retrieve）</strong>：按常规流程从内部知识库检索一组候选文档；</li>
+<li><strong>评估（Assess）</strong>：由一个专门的<strong>检索评估器</strong>（Retrieval Evaluator）判断候选文档与查询的相关性，并打上 <strong>Correct（正确）</strong>、<strong>Incorrect（不正确）</strong> 或 <strong>Ambiguous（模糊）</strong> 标签；</li>
+<li><strong>行动（Act）</strong>：根据评估标签触发三条截然不同的知识修正分支：
+<ul>
+<li><strong>若评估为 Correct</strong>：进入<strong>知识精炼（Knowledge Refinement）</strong>——采取“分解—筛选—重组”策略将文档拆成细粒度的知识条（strips），剔除无关句子后重新组装成高纯度上下文；</li>
+<li><strong>若评估为 Incorrect</strong>：判定内部知识库无法回答，<strong>丢弃内部文档</strong>，先对原始问题做**查询重写（Query Rewriting）**生成更适合搜索引擎的表达，再触发外部 Web 搜索获取可靠外部知识；</li>
+<li><strong>若评估为 Ambiguous</strong>：保留内部精炼后的部分有用信息，同时用原始查询触发外部 Web 搜索进行补充合并。</li>
+</ul>
+</li>
+</ol>
+<p><strong>延伸阅读</strong>　<a href="https://www.llamaindex.ai/blog/using-llms-for-retrieval-and-reranking-23cf2d3a14b6">RankLLM 论文与实践</a>、<a href="https://arxiv.org/abs/1901.04085">BERT 段落重排论文</a>、<a href="https://arxiv.org/abs/2004.12832">ColBERT 原始论文</a> 与 <a href="https://arxiv.org/abs/2401.15884">Corrective RAG 论文</a>。</p>
+</section>
+<section class="unit" data-route="/chapter5/01" data-chapter="第五章 生成集成" data-title="第一节 格式化生成"><h1><a class="anchor" href="#/chapter5/01"><span>第一节 格式化生成</span></a></h1><p>从大语言模型获得一段自由流畅的非结构化文本，在许多实际软件应用中并不能满足需求。为了接入下游业务逻辑、与外部系统交互或按统一版式渲染前端界面，系统常常需要模型稳定输出具有严格格式的数据（如 JSON 或 XML）。</p>
+<h2>一、为什么需要格式化生成？</h2>
+<h3>1.1 从检索结果到生成上下文</h3>
+<p>检索结果进入最终回答之前，会经历“知识库全集 → 召回候选集 → 实际送入 Prompt 的检索上下文 → 模型生成回答”的逐层收敛。生成阶段借助 Transformer 的自注意力机制把问题对象与上下文条件关联起来，但材料进入上下文只代表模型有机会参考它——模型仍可能受内部参数化记忆的干扰，或忽略分布在不同片段中的限定条件。用清晰的边界标记（如双换行符或分段标签）组织检索材料，并在指令中明确要求遵循外部证据，是保证生成可靠性的基础。</p>
+<h3>1.2 自然语言 vs. 结构化应用需求</h3>
+<p>先看三个典型应用场景：</p>
+<ul>
+<li><strong>RAG 驱动的电商客服</strong>：用户问“推荐几款适合程序员的键盘”，前端需要包含产品名称、价格、特性和购买链接的 JSON 列表以直接渲染成商品卡片，而不是一大段纯文字描述；</li>
+<li><strong>自然语言转 API 调用</strong>：用户说“帮我查一下明天从上海到北京的航班”，系统需要精确提取出 <code>{&quot;departure&quot;: &quot;上海&quot;, &quot;destination&quot;: &quot;北京&quot;, &quot;date&quot;: &quot;...&quot;}</code> 作为接口入参；</li>
+<li><strong>数据自动提取</strong>：从一篇新闻报道或合同扫描件中自动抽取出事件、时间、地点、涉及人物等字段存入关系数据库。</li>
+</ul>
+<p>评估格式化生成结果，需要同时关心四层有效性：<strong>语法有效</strong>（能被 JSON 解析器无报错读取）、<strong>模式有效</strong>（字段名、类型、枚举与必填约束符合约定）、<strong>语义有效</strong>（数值正确归属到了对应实体而非张冠李戴）以及<strong>证据充分</strong>（填出的属性有检索材料支撑，而非凭空猜想）。</p>
+<h2>二、格式化生成的实现原理</h2>
+<h3>2.1 输出解析器（Output Parsers）</h3>
+<p>以 LangChain 的输出解析器体系为例（包括直接返回文本的 <code>StrOutputParser</code>、解析嵌套 JSON 的 <code>JsonOutputParser</code>，以及结合数据模型进行最严格定义与校验的 <code>PydanticOutputParser</code>），其核心理念是在提示词中自动注入格式说明，并在生成后执行解析与验证。</p>
+<figure class="concept-figure">
+  <div class="cap">同一份 Schema 约定了字段、类型和允许的取值</div>
+  <div class="meaning">
+    <div><strong>生成前</strong><p>把字段说明和格式要求提供给模型</p></div>
+    <div><strong>生成后</strong><p>解析返回内容，检查字段是否满足约定</p></div>
+  </div>
+  <figcaption>图 5-1　模式既可以引导生成，也可以用来验证结果。两种作用发生在不同阶段。</figcaption>
+</figure>
+
+<p>剖析 <code>PydanticOutputParser</code> 的完整内部机制（如提取包含 <code>name</code>、<code>age</code>、<code>skills</code> 的 <code>PersonInfo</code> 人物信息模型），包含四个步骤：</p>
+<ol>
+<li><strong>定义数据模型（Schema）</strong>：使用 Pydantic <code>BaseModel</code> 定义字段名、类型及写在 <code>Field(description=&quot;...&quot;)</code> 中的业务含义描述（这段描述会直接提供给大模型参考）；</li>
+<li><strong>生成格式指令</strong>：<code>get_format_instructions()</code> 底层调用 Pydantic 模型的 <code>.model_json_schema()</code> 提取 JSON Schema 规范，简化后嵌入预设指令模板，要求模型严格按该 Schema 输出 JSON；</li>
+<li><strong>执行链生成</strong>：通过管道将用户输入与 <code>format_instructions</code> 组合送入 LLM，引导模型输出符合规范的 JSON 字符串；</li>
+<li><strong>两步解析与验证</strong>：接收模型输出后，先继承 <code>JsonOutputParser</code> 将文本反序列化为字典；随后调用 <code>Model.model_validate()</code> 逐一校验键名与数据类型。通过则返回一个强类型的 Pydantic 实例对象；失败则抛出 <code>OutputParserException</code> 异常以便触发重试修复。</li>
+</ol>
+<h3>2.2 LlamaIndex 的响应合成与结构化输出</h3>
+<p>LlamaIndex 将生成阶段区分为两大核心能力：</p>
+<ul>
+<li><strong>响应合成（Response Synthesis）</strong>：当检索召回多个节点需要生成自然语言文本回答时，响应合成器（Response Synthesizer）决定如何组织上下文——例如 <code>compact</code> 模式将尽可能多的文本块压缩进单次调用以节省开销；<code>refine</code> 模式逐块遍历节点并迭代润色完善答案。</li>
+<li><strong>结构化输出（Pydantic Programs）</strong>：当需要返回结构化对象时，开发者同样先定义 Pydantic Schema。LlamaIndex 会优先判断底层模型是否原生支持 <strong>Function Calling</strong> 以获得高可靠结构化输出；若不支持，则自动回退到“将 JSON Schema 注入 Prompt + 解析验证”的路径。</li>
+</ul>
+<h3>2.3 从提示引导到约束解码（Constrained Decoding）</h3>
+<p>在不依赖框架的情况下，实现格式化生成同样有一套清晰的技术阶梯：</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>实现手段</th>
+<th>约束生效时机</th>
+<th>约束强度与局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>明确指令要求 JSON</strong></td>
+<td>生成前提示</td>
+<td>软性引导，模型仍可能额外附带解释性前后缀文字</td>
+</tr>
+<tr>
+<td><strong>提供 JSON Schema</strong></td>
+<td>生成前提示</td>
+<td>明确键名、类型与描述，但仍无法杜绝极小概率语法失误</td>
+</tr>
+<tr>
+<td><strong>提供 Few-shot 示例</strong></td>
+<td>生成前上下文示范</td>
+<td>非常有助于对齐字段语义粒度与缺失值格式规范</td>
+</tr>
+<tr>
+<td><strong>受约束解码（GBNF / CFG / FSM）</strong></td>
+<td><strong>解码期每一个词元的生成步</strong></td>
+<td>最严格的底层机制，从词表采样层面保证 100% 语法合法</td>
+</tr>
+</tbody>
+</table></div>
+<p>在本地部署或支持结构化文法编译的推理引擎（如 <code>llama.cpp</code> 采用的 <strong>GBNF</strong>——GGML BNF 文法）中，<strong>受约束解码</strong>（Constrained Decoding）的工作原理尤为值得理解：在自回归生成的每一个时间步 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math></span>，系统同步运行一个语法状态机，先根据已经生成的前缀推算出当前位置<strong>合法的后续词元集合</strong> <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>V</mi><mrow><mtext>valid</mtext></mrow></msub></mrow></math></span>；在计算 Softmax 采样之前，直接把所有不合法词元的对数几率（Logit）屏蔽为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mo>&#x0221E;</mo></mrow></math></span>，使其概率严格变为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0</mn></mrow></math></span>。这样无论模型原本想说什么闲聊废话，生成的每一个 token 都被死死框定在合法 JSON 语法之内。</p>
+<p>不过需要警惕的是：<strong>格式完全合法绝不等于事实一定正确</strong>。假设某枚举字段只允许 <code>&quot;有货&quot;</code> 或 <code>&quot;缺货&quot;</code>，而检索到的资料里根本没有库存数据，受约束解码反而会强迫模型在两个没有依据的选项里瞎蒙一个！因此设计 Schema 时应允许字段为空（<code>null</code>）或提供 <code>&quot;未提及 / 未知&quot;</code> 选项，给模型留出诚实表达不确定性的空间。</p>
+<h2>三、函数调用（Function Calling）</h2>
+<h3>3.1 概念与工作流程</h3>
+<p><strong>函数调用</strong>（Function Calling，或称 Tool Calling）让大模型不仅能输出结构化文本，还能主动识别外部能力需求并协同代码执行。其本质是一个完整的多轮交互协议：</p>
+<ol>
+<li><strong>定义工具（<code>tools</code>）</strong>：在代码中以 JSON Schema 格式声明可用函数列表，包含函数名称（<code>name</code>）、功能描述（<code>description</code>）和参数规范（<code>parameters</code>）；描述的质量直接决定模型能否选对工具；</li>
+<li><strong>用户提问（<code>User -&gt; Model</code>）</strong>：用户发起需要外部信息的问题（如“杭州今天天气怎么样？”）；</li>
+<li><strong>模型决策生成调用意图</strong>：模型不直接编造答案，而是返回一个包含 <code>tool_calls</code> 的响应对象，相当于发出指令：“请帮我用指定参数调用某工具”；</li>
+<li><strong>应用代码实际执行</strong>：宿主机应用程序解析出工具名和参数，在代码层面真正执行外部 API 或数据库查询（例如得到 <code>&quot;24℃，晴朗&quot;</code>）；</li>
+<li><strong>结果回传（<code>Tool -&gt; Model</code>）</strong>：将原始提问、模型的 <code>tool_calls</code> 消息以及包装为 <code>role: &quot;tool&quot;</code>（附带 <code>tool_call_id</code>）的工具输出一同发回给模型；</li>
+<li><strong>最终生成</strong>：模型读取到工具返回的真实数据后，组织出自然的语言回答。</li>
+</ol>
+<p>这里需要清晰区分三个对象：<strong>调用请求</strong>（模型的意图，尚未获取任何观测值）、<strong>工具返回值</strong>（程序实际执行的结果或失败信息）与<strong>自然语言回答</strong>（模型依据返回值组织的最终解释）。</p>
+<h3>3.2 函数调用与 RAG 的关系及优势</h3>
+<p>RAG 可以由应用直接固定在后台触发，未必需要函数调用；函数调用也可以用来查天气或控制硬件，未必涉及文档检索。两者的深度交汇点在于两类场景：一是<strong>混合信息源</strong>（如“这本电子书能在校外读吗？现在还能借到吗？”前半句用文档 RAG 查借阅规则，后半句通过 Function Calling 调实时馆藏状态接口）；二是 <strong>Agentic RAG</strong>（把向量库检索、Text2SQL 等封装为工具，由模型自主决定何时检索、传什么关键词以及是否补充二次检索）。</p>
+<p>相比单纯在提示词中“祈求”模型吐出 JSON，Function Calling 具备三项核心优势：<strong>可靠性更高</strong>（模型原生微调支持，结构稳定）、<strong>具备意图识别与工具映射能力</strong>，以及<strong>成为构建 AI 智能体（Agent）与外部世界交互的基础</strong>。</p>
+<h3>3.3 格式化生成之后，怎样理解引用与证据支持？</h3>
+<p>无论输出形式是自由文本还是结构化 JSON，<strong>有依据的生成</strong>（Grounded Generation）都要求关键结论能得到检索上下文的支持。需要注意一句话内可能包含多个独立陈述，而某条引用可能只支撑其中一半。</p>
+<figure class="concept-figure support">
+  <div class="rank-question">馆藏说明　“电子书可在校外阅读。”</div>
+  <div class="meaning">
+    <div><strong>电子书可在校外阅读</strong><p>原文直接支持</p></div>
+    <div><strong>也能下载到本地</strong><p>原文没有说明</p></div>
+  </div>
+  <figcaption>图 5-2　同一句话中的两个陈述，可能只有其中一个得到引用支持。</figcaption>
+</figure>
+
+<p>例如馆藏说明只写了“电子书可在校外阅读”，系统就不能由此推出“也能下载到本地”；同时原文未提下载一事，也不能反过来推出“绝对不允许下载”。<strong>原文明确支持、原文明确反驳、原文未说明</strong>对应三种截然不同的证据状态，这也直接引出了第六章对忠实度的量化评估。</p>
+<p><strong>延伸阅读</strong>　<a href="https://developers.llamaindex.ai/python/framework/module_guides/querying/structured_outputs/">LlamaIndex 结构化输出文档</a> 与 <a href="https://json-schema.org/understanding-json-schema/reference/object">JSON Schema 对象约束参考</a>。</p>
+<hr />
+</section>
+<section class="unit" data-route="/chapter6/01" data-chapter="第六章 RAG 系统评估" data-title="第一节 评估介绍"><h1><a class="anchor" href="#/chapter6/01"><span>第一节 评估介绍</span></a></h1><p>构建 RAG 系统后，下一个核心问题是：如何科学地评估其表现？评估之所以关键，是因为它同时回答了开发者与决策者的两类追问：系统出现“幻觉”或答非所问时，如何快速定位根源是检索漏掉还是生成歪曲？面对两个不同版本的系统配置，如何客观评判孰优孰劣？</p>
+<h2>一、RAG 评估三元组（RAG Triad）</h2>
+<p>只给最终答案打一个总分，无法区分检索故障与生成幻觉。由 <strong>TruLens</strong> 等工具普及的 <a href="https://www.trulens.org/getting_started/core_concepts/rag_triad/"><strong>RAG 评估三元组</strong></a>（RAG Triad），将一次问答拆为<strong>问题（Query）</strong>、**上下文（Context）<strong>与</strong>回答（Response）**三个节点，沿三条边构建了三个互补的诊断维度：</p>
+<figure class="wiki-figure"><img src="assets/images/6_1_1.webp" alt="RAG 评估三元组（RAG Triad）" loading="lazy"><figcaption>RAG 评估三元组（RAG Triad）</figcaption></figure>
+<h3>1.1 上下文相关性（Context Relevance）</h3>
+<ul>
+<li><strong>评估目标</strong>：检索器（Retriever）的性能（对比<strong>问题</strong>与<strong>上下文</strong>）。</li>
+<li><strong>核心问题</strong>：检索回来的上下文内容，是否与用户的查询高度相关且少冗余？</li>
+<li><strong>重要性</strong>：检索是 RAG 响应的第一步。如果找回的上下文充满了噪声或无关文本，再强的生成模型也无法凭空给出正确答案。</li>
+</ul>
+<h3>1.2 忠实度 / 可信度（Faithfulness / Groundedness）</h3>
+<ul>
+<li><strong>评估目标</strong>：生成器的可靠性（对比<strong>上下文</strong>与<strong>回答</strong>）。</li>
+<li><strong>核心问题</strong>：生成的答案是否完全基于所提供的上下文信息？</li>
+<li><strong>重要性</strong>：用于量化 LLM 的“幻觉”程度。高忠实度意味着模型严格遵守给定材料，未捏造或歪曲事实；得分低则说明模型在回答时“自由发挥”过度，混入了参数化记忆里的未证实内容或编造细节。</li>
+</ul>
+<h3>1.3 答案相关性（Answer Relevance）</h3>
+<ul>
+<li><strong>评估目标</strong>：系统的端到端（End-to-End）表现（对比<strong>问题</strong>与<strong>回答</strong>）。</li>
+<li><strong>核心问题</strong>：最终生成的答案是否直接、完整且有效地回应了用户的原始问题？</li>
+<li><strong>重要性</strong>：一个回答可能完全忠实于上下文，但如果它只回答了一半或答非所问，依然算不上合格的答案。例如用户问“法国在哪里，首都是哪里？”，若模型忠实于某段简介只回答了“法国在西欧”，它的忠实度虽然很高，<strong>答案相关性却很低</strong>。</li>
+</ul>
+<blockquote>
+<p><strong>需要注意：</strong> RAG 三元组是一种定位“检索 vs. 生成”故障的诊断视角，而非全部评估清单。如果检索到的本身是一份过期手册，模型一字不差复述错误数值，三元组分数依然可能很高——因此实际工程中还需结合参考答案考察<strong>事实正确性</strong>、<strong>不可回答问题的拒答能力</strong>，以及延迟、吞吐量和调用成本等系统指标。</p>
+</blockquote>
+<h2>二、评估工作流</h2>
+<p>从指标对象看，RAG 评估可拆解为<strong>检索评估</strong>与<strong>响应评估</strong>；从工程过程看，还需要把目标、数据、实验、诊断与回归串成闭环。</p>
+<h3>2.1 从目标到回归的七步评估闭环</h3>
+<ol>
+<li><strong>明确评估目标</strong>：先确定本轮要验证的假设（如降低幻觉、提升多跳召回或改善拒答率），再选对应指标，避免先收集一堆分数再牵强解释；</li>
+<li><strong>建立评估数据集</strong>：收集真实问题或经过审核的合成问题，标注问题类型、难度、是否可回答及必要的参考答案/相关文档 ID；</li>
+<li><strong>记录标准化运行数据</strong>：把“输入与标注”、“系统运行结果（实际召回上下文、回答、延迟、异常）”和“实验元数据（数据集版本、模型、Prompt、检索参数、评估器版本）”三类数据完整归档，保证实验可追踪、可复现；</li>
+<li><strong>运行基线实验</strong>：固定一套基线配置取得逐样本得分；后续调优每次尽量只改变一个变量；</li>
+<li><strong>分层切片分析</strong>：除总平均分外，按问题类型、来源、可回答性切片观察失败数与低分样本（例如防止常规题提分却在“无答案拒答题”上悄悄增加幻觉率）；</li>
+<li><strong>分析 Bad Case</strong>：回看原始问题、上下文、回答与评分理由，将失败归因到检索缺失、上下文噪音、生成幻觉、答非所问或评估器误判；</li>
+<li><strong>设置回归门槛</strong>：将已确认样本沉淀为回归测试集，结合业务风险设立质量卡点。</li>
+</ol>
+<h3>2.2 检索评估</h3>
+<p>检索评估聚焦于评估检索器返回文档或文本块的质量。若拥有标注了“问题 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02194;</mo></mrow></math></span> 真实相关文档集合 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>G</mi></mrow></math></span>”的数据集，就可以借用信息检索（IR）领域的经典指标进行精确量化。</p>
+<p>为了直观对照计算过程，假设某问题真实相关的资料仅有<strong>甲、乙</strong>两份（<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x0007C;</mo><mi>G</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x0003D;</mo><mn>2</mn></mrow></math></span>），某检索器返回的前四名依次为：<strong>丙、甲、丁、乙</strong>。</p>
+<figure class="concept-figure">
+  <div class="rank-question">已知相关资料为甲、乙两份</div>
+  <div class="rank-sample">
+    <span>第 1 名<b>丙</b></span><span class="match-topic">第 2 名<b>甲</b></span><span>第 3 名<b>丁</b></span><span class="outside">第 4 名<b>乙</b></span>
+    <strong>前三条里只有甲相关</strong><small>乙在范围外</small>
+  </div>
+  <figcaption>图 6-2　前 3 条中命中 1 条，全部 2 份相关资料里找回了 1 份。</figcaption>
+</figure>
+
+<ul>
+<li><strong>检索精确率（<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow><mi>@</mi><mi>k</mi></mrow></math></span>）与检索召回率（<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi></mrow><mi>@</mi><mi>k</mi></mrow></math></span>）</strong>：设 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>R</mi><mi>k</mi></msub></mrow></math></span> 为返回的前 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> 条互不重复结果集合（且 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x0007C;</mo><mi>G</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x0003E;</mo><mn>0</mn></mrow></math></span>）：</li>
+</ul>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow><mi>@</mi><mi>k</mi><mo>&#x0003D;</mo><mfrac><mrow><mo stretchy="false">&#x0007C;</mo><msub><mi>R</mi><mi>k</mi></msub><mo>&#x02229;</mo><mi>G</mi><mo stretchy="false">&#x0007C;</mo></mrow><mrow><mi>k</mi></mrow></mfrac><mo>&#x0002C;</mo><mspace width="2em" /><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi></mrow><mi>@</mi><mi>k</mi><mo>&#x0003D;</mo><mfrac><mrow><mo stretchy="false">&#x0007C;</mo><msub><mi>R</mi><mi>k</mi></msub><mo>&#x02229;</mo><mi>G</mi><mo stretchy="false">&#x0007C;</mo></mrow><mrow><mo stretchy="false">&#x0007C;</mo><mi>G</mi><mo stretchy="false">&#x0007C;</mo></mrow></mfrac></mrow></math>
+</div>
+<p>精确率的分母是返回数 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span>，衡量结果“有多纯（噪声少）”；召回率的分母是全部相关文档数 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x0007C;</mo><mi>G</mi><mo stretchy="false">&#x0007C;</mo></mrow></math></span>，衡量线索“找全了多少（防遗漏）”。上例取 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>3</mn></mrow></math></span>（<code>[丙, 甲, 丁]</code>）只命中了甲，故 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow><mi>@</mi><mn>3</mn><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>3</mn></mrow></math></span>，<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi></mrow><mi>@</mi><mn>3</mn><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></math></span>。</p>
+<ul>
+<li><strong>F1 分数（<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>F</mi><mn>1</mn></msub></mrow></math></span>）</strong>：精确率与召回率的调和平均数，用于同时兼顾两者，较低的一项会显著拉低总分：</li>
+</ul>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>F</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mfrac><mrow><mn>2</mn><mi>&#x000B7;</mi><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow><mi>&#x000B7;</mi><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi></mrow></mrow><mrow><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow><mo>&#x0002B;</mo><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi></mrow></mrow></mfrac></mrow></math>
+</div>
+<p>上例 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>3</mn></mrow></math></span> 时，<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>F</mi><mn>1</mn></msub><mi>@</mi><mn>3</mn><mo>&#x0003D;</mo><mfrac><mrow><mn>2</mn><mi>&#x000D7;</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>3</mn><mo stretchy="false">&#x00029;</mo><mi>&#x000D7;</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>2</mn><mo stretchy="false">&#x00029;</mo></mrow><mrow><mn>1</mn><mo>&#x0002F;</mo><mn>3</mn><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></mfrac><mo>&#x0003D;</mo><mn>0.40</mn></mrow></math></span>（两者均为 0 时约定记为 0）。</p>
+<ul>
+<li>
+<p><strong>命中率（<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">H</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow><mi>@</mi><mi>K</mi></mrow></math></span>）</strong>：单题只判断前 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math></span> 条内是否至少命中 1 条相关文档（是记 1，否记 0），再对题集求平均。上例前 3 条已命中甲，单题 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">H</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow><mi>@</mi><mn>3</mn><mo>&#x0003D;</mo><mn>1</mn></mrow></math></span>；但若回答必须同时结合甲和乙，单看命中率极易高估完整性。</p>
+</li>
+<li>
+<p><strong>平均倒数排名（MRR，Mean Reciprocal Rank）</strong>：评估系统把<strong>第一条</strong>相关文档排在靠前位置的能力。记 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">k</mi></mrow><mi>q</mi></msub></mrow></math></span> 为第 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi></mrow></math></span> 个查询首个相关文档的排名（未命中记倒数为 0）：</p>
+</li>
+</ul>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">R</mi><mi mathvariant="normal">R</mi></mrow><mo>&#x0003D;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mo stretchy="false">&#x0007C;</mo><mi>Q</mi><mo stretchy="false">&#x0007C;</mo></mrow></mfrac><munderover><mo>&#x02211;</mo><mrow><mi>q</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mo stretchy="false">&#x0007C;</mo><mi>Q</mi><mo stretchy="false">&#x0007C;</mo></mrow></munderover><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">k</mi></mrow><mi>q</mi></msub></mrow></mfrac></mrow></math>
+</div>
+<p>上例首个相关结果甲排第 2，单题倒数排名为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></math></span>；若另一题首个相关结果排第 1，两题 MRR 即 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>0.5</mn><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn><mo>&#x0003D;</mo><mn>0.75</mn></mrow></math></span>。MRR 适合“只要找到一条最佳答案即可”的场景，但对第二条、第三条相关文档排在哪里完全不敏感。</p>
+<ul>
+<li><strong>平均准确率均值（MAP，Mean Average Precision）</strong>：先计算每个查询的平均精确率 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>q</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>，让<strong>每一份相关文档出现时的排名</strong>都参与评分，再对全部查询求平均：</li>
+</ul>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>q</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mo stretchy="false">&#x0007C;</mo><msub><mi>G</mi><mi>q</mi></msub><mo stretchy="false">&#x0007C;</mo></mrow></mfrac><munderover><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>k</mi></mrow></munderover><msub><mi>P</mi><mi>i</mi></msub><mi>&#x000B7;</mi><msub><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi></mrow><mi>q</mi></msub><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="2em" /><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow><mo>&#x0003D;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mo stretchy="false">&#x0007C;</mo><mi>Q</mi><mo stretchy="false">&#x0007C;</mo></mrow></mfrac><munderover><mo>&#x02211;</mo><mrow><mi>q</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mo stretchy="false">&#x0007C;</mo><mi>Q</mi><mo stretchy="false">&#x0007C;</mo></mrow></munderover><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>q</mi><mo stretchy="false">&#x00029;</mo></mrow></math>
+</div>
+<p>其中 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi></mrow><mi>q</mi></msub><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02208;</mo><mo stretchy="false">&#x0007B;</mo><mn>0</mn><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">&#x0007D;</mo></mrow></math></span> 指示第 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi></mrow></math></span> 名是否相关，<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>i</mi></msub></mrow></math></span> 是截断到第 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi></mrow></math></span> 名的精确率。在原排序 <code>[丙, 甲, 丁, 乙]</code> 中，甲排第 2（<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mn>2</mn></msub><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></math></span>），乙排第 4（<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mn>4</mn></msub><mo>&#x0003D;</mo><mn>2</mn><mo>&#x0002F;</mo><mn>4</mn></mrow></math></span>），故 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>2</mn><mo>&#x0002B;</mo><mn>2</mn><mo>&#x0002F;</mo><mn>4</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn><mo>&#x0003D;</mo><mn>0.50</mn></mrow></math></span>。若仅交换第 3、4 名变成 <code>[丙, 甲, 乙, 丁]</code>，MRR 仍为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0.5</mn></mrow></math></span>，而 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow></mrow></math></span> 升至 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>2</mn><mo>&#x0002B;</mo><mn>2</mn><mo>&#x0002F;</mo><mn>3</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn><mo>&#x02248;</mo><mn>0.583</mn></mrow></math></span>，体现了“把全部相关材料尽量往前排”的优化导向。</p>
+<ul>
+<li><strong>归一化折损累计增益（<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">G</mi></mrow><mi>@</mi><mi>K</mi></mrow></math></span>）</strong>：当相关度标注不仅是二元而是分级标签（如 <code>0 = 无关</code>、<code>1 = 部分线索</code>、<code>2 = 核心依据</code>）时，可用 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">G</mi></mrow><mi>@</mi><mi>K</mi></mrow></math></span> 对靠后位置施加对数折损并与理想排序（IDCG）归一化：</li>
+</ul>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">G</mi></mrow><mi>@</mi><mi>K</mi><mo>&#x0003D;</mo><munderover><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>K</mi></mrow></munderover><mfrac><mrow><msup><mn>2</mn><mrow><msub><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi></mrow><mi>i</mi></msub></mrow></msup><mo>&#x02212;</mo><mn>1</mn></mrow><mrow><msub><mi>log</mi><mn>2</mn></msub><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></mfrac><mo>&#x0002C;</mo><mspace width="2em" /><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">G</mi></mrow><mi>@</mi><mi>K</mi><mo>&#x0003D;</mo><mfrac><mrow><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">G</mi></mrow><mi>@</mi><mi>K</mi></mrow><mrow><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">G</mi></mrow><mi>@</mi><mi>K</mi></mrow></mfrac></mrow></math>
+</div>
+<blockquote>
+<p><strong>术语提示</strong>：本节的 <code>Precision@k</code> 和 <code>Recall@k</code> 是传统信息检索指标（依赖文档 ID 标注）。Ragas 中的 <code>ContextPrecision</code> 和 <code>ContextRecall</code> 虽然中文译名相近，但使用的是面向 RAG 上下文的语义评估方法，输入字段和计算逻辑并不相同。</p>
+</blockquote>
+<h3>2.3 响应评估</h3>
+<p>响应评估覆盖 RAG 三元组中的<strong>忠实度</strong>与<strong>答案相关性</strong>，直接衡量用户感知的最终输出质量，主要有两类评估手段：</p>
+<p><strong>（1）基于大语言模型的评估（LLM-as-a-Judge）</strong></p>
+<p>利用高性能、中立的 LLM 充当“裁判”，提供深度语义打分，正逐渐成为主流：</p>
+<ul>
+<li><strong>忠实度评估</strong>：先将生成的回答分解为一系列独立的原子声明或断言（Claims），逐一在检索上下文中进行验证判断真伪，最终忠实度即被上下文证实的断言占比；</li>
+<li><strong>答案相关性评估</strong>：裁判模型同时分析用户查询与生成答案（或由答案反向生成可能提问再比对相似度），惩罚答非所问、遗漏要点或充斥无关废话的回答。</li>
+</ul>
+<p>工程中使用模型评审时，也需警惕其固有偏差：<strong>位置偏见</strong>（成对比较时偏爱靠前或靠后选项）、<strong>长度偏见</strong>（偏爱更啰嗦详尽的回答）以及<strong>自我偏好</strong>（偏爱同系列模型风格）。固定低温度、规范评分细则及人工抽检校准可缓解此类偏差。</p>
+<p><strong>（2）基于词汇重叠的经典指标（ROUGE、BLEU、METEOR）</strong></p>
+<p>这类指标需要测试集提供标准参考答案，通过计算生成答案与参考答案之间连续 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> 个词片段（<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span>-gram）的字面重合度来评估质量，特点是<strong>计算极快、客观确定、成本低</strong>：</p>
+<ul>
+<li><strong>ROUGE（召回率导向）</strong>：关注标准答案中的词语有多少被生成答案覆盖，常用于评估<strong>完整性</strong>（包括 <code>ROUGE-N</code> 和基于最长公共子序列的 <code>ROUGE-L</code>）：</li>
+</ul>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">G</mi><mi mathvariant="normal">E</mi><mtext>-</mtext><mi mathvariant="normal">N</mi></mrow><mo>&#x0003D;</mo><mfrac><mrow><msub><mo>&#x02211;</mo><mi>g</mi></msub><mo>min</mo><mo stretchy="false">&#x00028;</mo><msub><mi>C</mi><mi>g</mi></msub><mo>&#x0002C;</mo><msub><mi>R</mi><mi>g</mi></msub><mo stretchy="false">&#x00029;</mo></mrow><mrow><msub><mo>&#x02211;</mo><mi>g</mi></msub><msub><mi>R</mi><mi>g</mi></msub></mrow></mfrac></mrow></math>
+</div>
+<ul>
+<li><strong>BLEU（精确率与长度导向）</strong>：关注生成答案中有多少词是有效的（在参考答案中出现过），并引入简短惩罚因子 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">P</mi></mrow><mo>&#x0003D;</mo><mo>min</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>exp</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>r</mi><mo>&#x0002F;</mo><mi>c</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></span>（其中 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>r</mi></mrow></math></span> 为参考长度、<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi></mrow></math></span> 为候选长度）防止模型生成过短句子作弊：</li>
+</ul>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">E</mi><mi mathvariant="normal">U</mi></mrow><mo>&#x0003D;</mo><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">P</mi></mrow><mi>&#x000B7;</mi><mi>exp</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mo>&#x02211;</mo><mrow><mi>n</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></msubsup><msub><mi>w</mi><mi>n</mi></msub><mi>log</mi><msub><mi>p</mi><mi>n</mi></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math>
+</div>
+<ul>
+<li><strong>METEOR（精确率与召回率平衡及对齐）</strong>：同时考量精确率 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi></mrow></math></span> 和召回率 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi></mrow></math></span> 的加权调和平均 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>F</mi><mrow><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi></mrow></mrow></msub></mrow></math></span>，在具备词典资源时还能结合词干还原与同义词匹配，并根据匹配词片分散程度施加语序碎片惩罚：</li>
+</ul>
+<div class="math block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>F</mi><mrow><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi></mrow></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><mi>P</mi><mi>R</mi></mrow><mrow><mi>&#x003B1;</mi><mi>P</mi><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>&#x003B1;</mi><mo stretchy="false">&#x00029;</mo><mi>R</mi></mrow></mfrac><mo>&#x0002C;</mo><mspace width="2em" /><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">E</mi><mi mathvariant="normal">T</mi><mi mathvariant="normal">E</mi><mi mathvariant="normal">O</mi><mi mathvariant="normal">R</mi></mrow><mo>&#x0003D;</mo><msub><mi>F</mi><mrow><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi></mrow></mrow></msub><mi>&#x000B7;</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">y</mi></mrow><mo stretchy="false">&#x00029;</mo></mrow></math>
+</div>
+<blockquote>
+<p><strong>用原文示例直观理解三者区别：</strong></p>
+<ul>
+<li><strong>参考答案</strong>：<code>狗 / 在 / 床 / 上面</code>（共 5 个词）</li>
+<li><strong>生成答案</strong>：<code>狗 / 在 / 床 / 上</code>（共 4 个词）</li>
+</ul>
+<p><strong>评估视角分析：</strong></p>
+<ul>
+<li><strong>ROUGE（说全了没？）</strong>：参考答案 5 个词中覆盖了 4 个，<code>ROUGE-1</code> 召回率为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>4</mn><mo>&#x0002F;</mo><mn>5</mn><mo>&#x0003D;</mo><mn>0.80</mn></mrow></math></span>；</li>
+<li><strong>BLEU（说对了没，长度够吗？）</strong>：生成答案 4 个词全部有效（修正 1-gram 精确率为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>4</mn><mo>&#x0002F;</mo><mn>4</mn></mrow></math></span>），但长度 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>4</mn><mo>&#x0003C;</mo><mn>5</mn></mrow></math></span> 会触发简短惩罚 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">P</mi></mrow><mo>&#x0003D;</mo><mi>exp</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mn>5</mn><mo>&#x0002F;</mo><mn>4</mn><mo stretchy="false">&#x00029;</mo><mo>&#x02248;</mo><mn>0.779</mn></mrow></math></span>（注：若计算标准多阶 BLEU 还会受 2-gram 影响）；</li>
+<li><strong>METEOR（兼顾对齐与连续性）</strong>：综合 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi></mrow></math></span> 与 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi></mrow></math></span> 的调和平均，本例 4 个词顺序完全连续，碎片惩罚为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0</mn></mrow></math></span>，在“说全”与“说对”之间取得平衡。</li>
+</ul>
+</blockquote>
+<h3>2.4 响应评估方法对比与总结</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>评估方法</th>
+<th>擅长判断什么</th>
+<th>主要局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>规则与精确匹配</strong></td>
+<td>数值、日期、枚举、JSON 格式约束</td>
+<td>对等价改写与开放式回答缺乏灵活性</td>
+</tr>
+<tr>
+<td><strong>词汇重叠指标</strong></td>
+<td>客观快速对比字面与词序覆盖</td>
+<td>无法理解同义改写，可能忽略缺失的否定词或关键限定词</td>
+</tr>
+<tr>
+<td><strong>大模型评审（LLM-as-a-Judge）</strong></td>
+<td>原子断言的证据忠实度、语义相关性</td>
+<td>推理成本较高，受位置、长度及模型自身偏好影响</td>
+</tr>
+<tr>
+<td><strong>人工评价</strong></td>
+<td>复杂业务语境、高风险合规核验</td>
+<td>耗时昂贵，需要明确细则以控制主观分歧</td>
+</tr>
+</tbody>
+</table></div>
+<p>实践中常将两者结合：先用经典规则与词法指标进行快速大规模初筛，再用 LLM-as-a-Judge 与人工抽检进行深度语义把关。</p>
+<p><strong>延伸阅读</strong>　<a href="https://www.trulens.org/getting_started/core_concepts/rag_triad/">TruLens RAG 三元组文档</a>、<a href="https://ir-measur.es/en/latest/measures.html">ir-measures 检索指标规范</a>、<a href="https://aclanthology.org/W04-1013/">ROUGE 论文</a>、<a href="https://aclanthology.org/P02-1040/">BLEU 论文</a> 与 <a href="https://aclanthology.org/W05-0909/">METEOR 论文</a>。</p>
+<hr />
+</section>
+<section class="unit" data-route="/chapter6/02" data-chapter="第六章 RAG 系统评估" data-title="第二节 评估工具"><h1><a class="anchor" href="#/chapter6/02"><span>第二节 评估工具</span></a></h1><h2>一、LlamaIndex Evaluation</h2>
+<p><strong>LlamaIndex Evaluation</strong> 是深度集成于 LlamaIndex 框架内的嵌入式评估模块，核心定位是为开发者在<strong>开发、调试与实验迭代周期中提供快速、便捷的组件对比能力</strong>。</p>
+<p>其核心工作流以 LLM 作为“裁判”，通常包括五步：</p>
+<ol>
+<li>利用 <code>DatasetGenerator</code> 从文档中自动合成评估问答对（<code>QueryResponseDataset</code>），或加载本地已有题集；</li>
+<li>搭建待比较的一个或多个 <code>QueryEngine</code>（例如对比“句子窗口检索”与“常规 512 分块检索”）；</li>
+<li>初始化模块化评估器，覆盖<strong>响应评估</strong>（<code>FaithfulnessEvaluator</code> 忠实度、<code>RelevancyEvaluator</code> 相关性、<code>CorrectnessEvaluator</code> 正确性）以及<strong>检索评估</strong>（<code>RetrieverEvaluator</code> 支持 <code>Hit Rate</code> 与 <code>MRR</code>）；</li>
+<li>使用 <code>BatchEvalRunner</code> 异步并发批量运行评测；</li>
+<li>汇总各项指标并逐题分析差异。</li>
+</ol>
+<p>在前面第三章“句子窗口检索”的对比实验中，<code>BatchEvalRunner</code> 量化验证了句子窗口检索在忠实度与相关性上均显著优于常规固定分块，体现了该模块与开发流水线紧耦合的快捷优势。</p>
+<h2>二、Ragas</h2>
+<p><a href="https://arxiv.org/abs/2309.15217"><strong>Ragas</strong></a>（RAG Assessment）是一个<strong>不绑定具体开发框架</strong>的独立 LLM 应用评估框架。它的核心价值不是算出一个笼统的总分，而是把检索排序、信息覆盖、忠实度与事实正确性拆成可诊断的细粒度信号，帮助定位问题并运行回归测试。</p>
+<blockquote>
+<p><strong>边界说明</strong>：Ragas 中部分指标不需要人工撰写标准答案（参考答案），但“无参考评估”绝不等于“无需数据治理与人工校验”——忠实度依然依赖真实召回上下文与回答，合成测试问题也需人工审核格式、代表性与可回答性。</p>
+</blockquote>
+<h3>2.1 标准评估样本数据模型</h3>
+<p>现代 Ragas 规范将单轮问答评估数据组织为清晰的字段模型（具体指标只取各自所需的字段子集）：</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>字段名称</th>
+<th>含义</th>
+<th>典型来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>user_input</code></td>
+<td>用户原始问题</td>
+<td>真实业务日志或审核后的测试问题</td>
+</tr>
+<tr>
+<td><code>retrieved_contexts</code></td>
+<td>RAG 实际召回的文本块列表</td>
+<td>检索器运行结果</td>
+</tr>
+<tr>
+<td><code>response</code></td>
+<td>RAG 系统最终生成的回答</td>
+<td>生成模型输出</td>
+</tr>
+<tr>
+<td><code>reference</code></td>
+<td>经过核实的参考标准答案</td>
+<td>人工标注或确认的标准答案</td>
+</tr>
+<tr>
+<td><code>reference_contexts</code></td>
+<td>与问题真正相关的参考原文片段</td>
+<td>文档或文本块标注</td>
+</tr>
+<tr>
+<td><code>retrieved_context_ids</code> / <code>reference_context_ids</code></td>
+<td>实际召回与标准相关文档的编号 ID</td>
+<td>用于确定性的传统检索指标计算</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.2 核心指标与 <code>Context Recall</code> vs. <code>Recall@K</code> 辨析</h3>
+<p>Ragas 常用的五大核心指标各自回答一个独立的诊断问题：</p>
+<ul>
+<li><strong><code>Faithfulness</code></strong>：将 <code>response</code> 拆分为原子陈述，衡量其中有多少比例能够由 <code>retrieved_contexts</code> 支持，专查脱离上下文的幻觉。</li>
+<li><strong><code>AnswerRelevancy</code></strong>：根据生成的 <code>response</code> 反推若干可能问题并与 <code>user_input</code> 计算语义相似度，衡量回答是否直接切题（它不判断事实对错）。</li>
+<li><strong><code>ContextPrecision</code></strong>：衡量真正有用的上下文是否排在检索列表靠前位置（采用类似 MAP 的位置加权精确率 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><msubsup><mo>&#x02211;</mo><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mi>K</mi></msubsup><mo stretchy="false">&#x00028;</mo><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow><mi>@</mi><mi>k</mi><mi>&#x000D7;</mi><msub><mi>v</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo></mrow><mrow><mtext>前&#x000A0;</mtext><mi>K</mi><mtext>&#x000A0;条中相关块总数</mtext></mrow></mfrac></mrow></math></span>），观察检索噪声。</li>
+<li><strong><code>ContextRecall</code></strong>：将标准答案 <code>reference</code> 拆分为原子事实陈述，衡量其中有多少比例被 <code>retrieved_contexts</code> 覆盖支持。</li>
+<li><strong><code>FactualCorrectness</code></strong>：对比 <code>response</code> 与 <code>reference</code> 中的原子事实交集，专门揪出“虽忠实于错误/过期检索材料但客观事实错误”的情况。</li>
+</ul>
+<p><strong>容易混淆的概念：<code>Context Recall</code> 与 <code>Recall@K</code> 是同一个量吗？</strong>
+并非同一概念！假设回答某问题必须同时具备事实 A 与事实 B，人工标注只把分别包含 A 和 B 的“文档 1”“文档 2”列入相关 ID。如果新检索器没找回文档 1 和 2，却找回了一份此前未标注的新综述“文档 3”（它恰好同时完整写出了事实 A 与事实 B）：</p>
+<ul>
+<li>按人工标注文档编号比对的传统 <strong><code>Recall@K</code></strong>（<strong>ID 标识覆盖</strong>）得分为 <code>0</code>；</li>
+<li>按参考答案所需事实比对的 Ragas <strong><code>Context Recall</code></strong>（<strong>语义信息覆盖</strong>）得分为 <code>1.0</code>！</li>
+</ul>
+<p>这提醒我们在标注成本受限、语料存在隐含多份等价表述时，结合信息覆盖指标能避免对检索器的误判。</p>
+<h2>三、Phoenix（Arize Phoenix）与 AI 可观测性</h2>
+<p><strong>Arize Phoenix</strong> 是一个开源的 <strong>LLM 可观测性与评估平台</strong>，在 RAG 生态中主要扮演<strong>生产环境可视化追踪与故障根因诊断引擎</strong>的角色。</p>
+<figure class="wiki-figure"><img src="assets/images/6_2_1.webp" alt="Arize Phoenix 轨迹追踪与可观测性界面" loading="lazy"><figcaption>Arize Phoenix 轨迹追踪与可观测性界面</figcaption></figure>
+<p>Phoenix 基于开放标准 <strong>OpenTelemetry</strong> 对 RAG 应用进行代码插桩（Instrumentation），持续捕获每一次线上的完整请求链路，将其记录为一条包含多个嵌套操作片段（Span）的<strong>调用轨迹（Trace）</strong>——涵盖查询改写、向量检索、重排过滤、提示词组装与 LLM 生成每一步的输入、输出、耗时及 Token 消耗。</p>
+<p>当线上出现一个 Bad Case（如型号参数张冠李戴）时，在 Phoenix Web UI 中展开对应 Trace 即可直接实现根因钻取：究竟是最初就没检索到正确片段、重排截断时把关键片段丢掉了，还是材料都在上下文里但大模型读错了行？此外，Phoenix 还提供<strong>向量聚类与数据漂移分析</strong>（发现线上突然增多的低分查询簇）、**安全护栏（Guardrails）**以及数据探索标注能力，打通“线上故障观测 → 样本回流离线评估集”的闭环。</p>
+<h2>四、三类工具对比与选型建议</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>核心机制</th>
+<th>独特优势</th>
+<th>典型应用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LlamaIndex Evaluation</strong></td>
+<td>框架内嵌入式评估</td>
+<td>异步批量评估引擎、模块化 <code>BaseEvaluator</code>，与索引紧耦合</td>
+<td><strong>开发过程中</strong>：快速对比验证分块、窗口或重排策略效果</td>
+</tr>
+<tr>
+<td><strong>Ragas</strong></td>
+<td>独立框架、LLM 驱动原子评估</td>
+<td>解耦数据模型、精细拆分信息覆盖与忠实度信号、合成数据</td>
+<td><strong>离线回归测试</strong>：跨版本/跨架构客观对比与回归门槛卡点</td>
+</tr>
+<tr>
+<td><strong>Arize Phoenix</strong></td>
+<td>OpenTelemetry 全链路追踪分析</td>
+<td>分布式 Trace/Span 可视化钻取、向量聚类漂移与护栏</td>
+<td><strong>生产环境运维</strong>：线上监控、Bad Case 根因诊断与数据回流</td>
+</tr>
+</tbody>
+</table></div>
+<p>在真实工程实践中，三类工具并非互斥，完全可以协同配合：开发阶段用框架内置评估快速试错，发版前用 Ragas 跑通自动化回归基准，上线后借助 Phoenix 持续观测线上链路与长尾异常。</p>
+<h2>五、回到全篇主线</h2>
+<p>回到第一章的“开卷考试”比喻，前六章恰好描绘了这场考试背后完整的技术地图：第二章的数据加载与分块决定书页上文字与表格是否被完整保留；第三章的向量嵌入、跨模态对齐、向量库索引与句子窗口决定了如何把知识放进高效的非参数化记忆；第四章的混合检索、查询构建/Text2SQL、查询改写路由、重排序与 CRAG 决定了系统能否翻到真正包含答案的那一页；第五章的上下文组织、输出解析、约束解码与函数调用决定了考生如何按规范、有理有据地写出答案；第六章的三元组、传统 IR 指标、大模型评审与可观测性工具，则让我们能客观评分并定位到底哪一环出了纰漏。</p>
+<p><strong>延伸阅读</strong>　<a href="https://docs.llamaindex.ai/en/stable/module_guides/evaluating/">LlamaIndex Evaluating 文档</a>、<a href="https://arxiv.org/abs/2309.15217">RAGAS 论文</a>、<a href="https://docs.ragas.io/en/latest/concepts/metrics/available_metrics/">Ragas 官方指标文档</a> 与 <a href="https://arize.com/docs/phoenix/">Arize Phoenix 文档</a>。</p>
+<hr />
+<p>本篇直接依据 Datawhale 团队与贡献者《All-in-RAG》前六章原教程的知识结构、讲解脉络与教学示例整理优化，保留核心理论、数学公式、算法机制与技术辨析，省略环境搭建、部署命令及大段工程代码。改编与整理部分沿用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans">CC BY-NC-SA 4.0</a> 许可协议共享。</p>
+</section>
+        <nav class="pagination" aria-label="章节翻页"></nav>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

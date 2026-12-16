@@ -1,0 +1,59 @@
+<Slide
+    notes={`[32:20-35:00]
+• 六环选型清单：分块、嵌入、索引、检索、生成、评估
+• 每环都能独立替换与独立观测
+• 用讨论题把原理拉回我们自己的业务
+→ 过渡：开放讨论`}
+    style={{ width: '1280px', height: '720px', background: '#0B3B36', padding: '60px', fontFamily: 'Microsoft YaHei', position: 'relative' }}
+>
+    <Box style={{ position: 'absolute', left: 60, top: 40, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 10, height: 10, borderRadius: 5, background: '#10B981' }} />
+        <Text style={{ fontSize: 16, color: '#8FD3C6', letterSpacing: 2 }}>WRAP-UP / 工程选型清单</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 74, width: 1160 }}>
+        <Text style={{ fontSize: 44, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.2 }}>六章收束：每一环都可以被独立替换与观测</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 146, width: 1160, height: 1, background: '#2C5F57' }} />
+
+    <Box style={{ position: 'absolute', left: 60, top: 168, width: 720, height: 404, flexDirection: 'column', gap: 10 }}>
+        <Box style={{ flex: 1, background: '#123F39', borderRadius: 8, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#10B981', width: 52 }}>01</Text>
+            <Text style={{ fontSize: 18, color: '#FFFFFF', lineHeight: 1.4, width: 604 }}>数据准备：结构感知解析 + 主题聚焦的分块，守住语境完整</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#123F39', borderRadius: 8, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#10B981', width: 52 }}>02</Text>
+            <Text style={{ fontSize: 18, color: '#FFFFFF', lineHeight: 1.4, width: 604 }}>嵌入：按 C-MTEB Retrieval 得分 + 私有评测集选模型并归一化</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#123F39', borderRadius: 8, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#10B981', width: 52 }}>03</Text>
+            <Text style={{ fontSize: 18, color: '#FFFFFF', lineHeight: 1.4, width: 604 }}>索引：按内存与延迟预算选 ANN 索引，检索粒度与阅读粒度解耦</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#123F39', borderRadius: 8, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#10B981', width: 52 }}>04</Text>
+            <Text style={{ fontSize: 18, color: '#FFFFFF', lineHeight: 1.4, width: 604 }}>检索：混合召回 + RRF 融合 + 精排，必要时引入 CRAG 自检回退</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#123F39', borderRadius: 8, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#10B981', width: 52 }}>05</Text>
+            <Text style={{ fontSize: 18, color: '#FFFFFF', lineHeight: 1.4, width: 604 }}>生成：强 Schema + 约束解码 + Function Calling，保留拒答空间</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#123F39', borderRadius: 8, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#10B981', width: 52 }}>06</Text>
+            <Text style={{ fontSize: 18, color: '#FFFFFF', lineHeight: 1.4, width: 604 }}>评估：三元组定位检索与生成故障，回归门槛 + 线上 Trace 观测</Text>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 800, top: 168, width: 420, height: 404, background: '#144C44', borderRadius: 8, padding: 20, flexDirection: 'column', gap: 14 }}>
+        <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#FFFFFF' }}>团队讨论</Text>
+        <Box style={{ height: 1, background: '#2C5F57' }} />
+        <Text style={{ fontSize: 18, color: '#A8D8CE', lineHeight: 1.5 }}>① 我们的知识库里，哪种版式最容易被解析丢结构？</Text>
+        <Text style={{ fontSize: 18, color: '#A8D8CE', lineHeight: 1.5 }}>② 当前检索失败，主要卡在分块、嵌入还是查询表达？</Text>
+        <Text style={{ fontSize: 18, color: '#A8D8CE', lineHeight: 1.5 }}>③ 哪些场景必须让系统明确说「不知道」？</Text>
+        <Box style={{ flex: 1 }} />
+        <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#10B981' }}>Q &amp; A</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 60, top: 578, width: 1160, height: 60, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8FD3C6', lineHeight: 1.5 }}>内容依据《All-in-RAG》前六章原教程知识结构整理，保留核心原理与数学直觉，弱化环境配置与工程代码。</Text>
+        <Text style={{ fontSize: 14, color: '#8FD3C6', lineHeight: 1.5 }}>CC BY-NC-SA 4.0</Text>
+    </Box>
+</Slide>

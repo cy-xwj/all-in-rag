@@ -1,0 +1,45 @@
+<Slide
+    notes={`[16:20-17:40]
+• 为精确性索引小块，为上下文丰富性检索大块
+• 窗口元数据必须排除嵌入，命中后再替换回原文
+• 父子块按层级归属，递归索引按摘要路由下钻
+互动：命中多个子块同属一个父块怎么办？
+→ 过渡：索引定了，看检索怎么把两路结果合起来`}
+    style={{ width: '1280px', height: '720px', background: '#F7FAF9', padding: '60px', fontFamily: 'Microsoft YaHei', position: 'relative' }}
+>
+    <Box style={{ position: 'absolute', left: 60, top: 30 }}>
+        <Text style={{ fontSize: 14, color: '#0F766E', letterSpacing: 1 }}>CH.03 / 索引构建</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 60, width: 1160 }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#12303A', lineHeight: 1.2 }}>索引优化：把「定位单元」与「阅读单元」解耦</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 116, width: 1160, height: 1, background: '#D9E6E2' }} />
+
+    <Box style={{ position: 'absolute', left: 60, top: 140, width: 560, height: 512, flexDirection: 'column', gap: 14 }}>
+        <Box style={{ background: '#0B3B36', borderRadius: 8, padding: 18, flexDirection: 'column', gap: 8 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF' }}>① 句子窗口检索</Text>
+            <Text style={{ fontSize: 16, color: '#A8D8CE', lineHeight: 1.5 }}>索引单句、只在纯净单句上做相似度搜索；节点元数据缓存前后各 N 句窗口文本，命中后由 MetadataReplacement 替换回来再交给 LLM。</Text>
+            <Text style={{ fontSize: 16, color: '#FFFFFF', lineHeight: 1.4 }}>关键细节：excluded_embed_metadata_keys 排除 window，保证只有单句参与向量计算。</Text>
+        </Box>
+        <Box style={{ background: '#EAF4F1', borderRadius: 8, padding: 18, flexDirection: 'column', gap: 8 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0F766E' }}>IPCC AMOC 例子</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.5 }}>常规 512 token 分块只能给出概括结论；句子窗口精准定位核心句，并自动拉回观测记录跨度、定量置信度与模拟限制等上下文。</Text>
+        </Box>
+        <Box style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 18, flexDirection: 'column', gap: 8 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0F766E' }}>② 父子块　③ 结构化 / 递归索引</Text>
+            <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.5 }}>子块命中后回溯父块（按章节归属守逻辑边界，需对父块去重）；结构化索引先按年份 / 类别元数据过滤再向量搜索；递归索引用摘要节点路由下钻到具体工作表。</Text>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 640, top: 140, width: 580, height: 342, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 8, justifyContent: 'center', alignItems: 'center' }}>
+        <Image src="assets/3_5_1.png" style={{ width: 564, height: 326, objectFit: 'contain' }} />
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 640, top: 496, width: 580, height: 156, background: '#EAF4F1', borderRadius: 8, padding: 16, flexDirection: 'column', gap: 8 }}>
+        <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0F766E' }}>工程安全边界</Text>
+        <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.5 }}>让 LLM 生成代码并在本地 eval 执行的查询引擎存在任意代码执行风险；应改为「摘要索引专职路由 + 内容索引带元数据过滤」的两步安全查询。</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 674 }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>13 / 23</Text>
+    </Box>
+</Slide>

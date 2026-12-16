@@ -1,0 +1,60 @@
+<Slide
+    notes={`[01:40-03:00]
+• 参数化知识在权重里，非参数化知识可单独取回更新
+• 热拔插：换知识库不用重训模型
+• 条件概率多出的 z 改变每步词元分布
+互动：为什么检索错了比不检索更危险？
+→ 过渡：这套架构是怎样一步步变复杂的`}
+    style={{ width: '1280px', height: '720px', background: '#F7FAF9', padding: '60px', fontFamily: 'Microsoft YaHei', position: 'relative' }}
+>
+    <Box style={{ position: 'absolute', left: 60, top: 30 }}>
+        <Text style={{ fontSize: 14, color: '#0F766E', letterSpacing: 1 }}>CH.01 / 解锁 RAG</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 60, width: 1160 }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#12303A', lineHeight: 1.2 }}>两种知识：让模型学会「开卷考试」</Text>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 116, width: 1160, height: 1, background: '#D9E6E2' }} />
+
+    <Box style={{ position: 'absolute', left: 60, top: 140, width: 470, height: 440, flexDirection: 'column', gap: 14 }}>
+        <Box style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 18, flexDirection: 'column', gap: 8 }}>
+            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#0F766E' }}>参数化知识</Text>
+            <Text style={{ fontSize: 18, color: '#475569', lineHeight: 1.5 }}>固化在模型权重中的模糊「记忆」；训练截止后即静态，更新需重新训练。</Text>
+        </Box>
+        <Box style={{ background: '#EAF4F1', border: '1px solid #BFE3D8', borderRadius: 8, padding: 18, flexDirection: 'column', gap: 8 }}>
+            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#0F766E' }}>非参数化知识</Text>
+            <Text style={{ fontSize: 18, color: '#475569', lineHeight: 1.5 }}>精准、可随时更新的外部资料；向量库、倒排索引、关系库、知识图谱都可承载。</Text>
+        </Box>
+        <Box style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 18, flexDirection: 'column', gap: 8 }}>
+            <Text style={{ fontSize: 18, color: '#12303A', lineHeight: 1.5 }}><span style={{ fontWeight: 'bold', color: '#B45309' }}>索引热拔插</span>：新政策入库即可被检索，知识实时在线；回答有出处，幻觉边界可约束。</Text>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 550, top: 140, width: 670, height: 280, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 12, justifyContent: 'center', alignItems: 'center' }}>
+        <Image src="assets/tpl_pipeline.png" style={{ width: 646, height: 256, objectFit: 'contain' }} />
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 550, top: 434, width: 670, height: 146, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 18, flexDirection: 'column', gap: 10 }}>
+        <Text style={{ fontSize: 16, color: '#64748B' }}>普通生成 → 提示注入式 RAG</Text>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Text style={{ fontSize: 20, color: '#64748B' }}>Pθ( y | x )</Text>
+            <Text style={{ fontSize: 22, color: '#0F766E' }}>→</Text>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0F766E' }}>Pθ( y | x, z )</Text>
+        </Box>
+        <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.4 }}>θ 不变，每步词元的条件概率多出检索证据 z；RAG-Sequence 整段共用一篇，RAG-Token 逐词元切换权重。</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 60, top: 600, width: 1160, height: 52, flexDirection: 'row', gap: 14 }}>
+        <Box style={{ flex: 1, background: '#EAF4F1', borderRadius: 8, padding: 12, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 16, color: '#12303A', lineHeight: 1.4 }}>静态知识局限 → 实时检索</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#EAF4F1', borderRadius: 8, padding: 12, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 16, color: '#12303A', lineHeight: 1.4 }}>幻觉 → 有据可查的生成</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#EAF4F1', borderRadius: 8, padding: 12, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 16, color: '#12303A', lineHeight: 1.4 }}>领域与隐私 → 本地化知识库</Text>
+        </Box>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, top: 674 }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>03 / 23</Text>
+    </Box>
+</Slide>

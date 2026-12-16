@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}} | {{topic}}</title>
+  <meta name="description" content="{{summary}}">
+  <link rel="icon" href="{{logo}}">
+  <link rel="stylesheet" href="assets/vendor/vue.css">
+  <link rel="stylesheet" href="assets/site.css">
+  <script>try { if (localStorage.getItem("rag-theme") === "dark") document.documentElement.classList.add("dark") } catch {}</script>
+  <script defer src="assets/reader.js"></script>
+</head>
+<body class="ready sticky">
+  <main>
+    <button class="sidebar-toggle" type="button" aria-controls="side" aria-label="目录开关" aria-expanded="true">
+      <span></span><span></span><span></span>
+    </button>
+    <button id="shade" aria-label="关闭目录" tabindex="-1" type="button"></button>
+    <aside class="sidebar" id="side" aria-label="学习目录">
+      <div class="search" role="search">
+        <input type="search" aria-label="搜索笔记" placeholder="🔍 搜索" autocomplete="off" maxlength="100">
+        <div class="hits" hidden></div>
+      </div>
+      <h1 class="app-name"><a href="#/" aria-label="回到首页"><img src="{{logo}}" alt="RAG Notes"></a></h1>
+      <nav class="sidebar-nav" aria-label="章节导航">
+        <button class="sidebar-toggle-btn" type="button" aria-pressed="false">☀️ Switch to Dark</button>
+        <ul><li>目录
+          <ul>{{toc}}</ul>
+        </li></ul>
+        <ul class="resource-list"><li>阅读资料<ul>
+          {{resources}}
+          <li><a href="{{md_path}}" download>下载 Markdown 原文</a></li>
+        </ul></li></ul>
+        {{other_notes}}
+      </nav>
+    </aside>
+    <nav class="app-nav" aria-label="阅读设置">
+      <select aria-label="阅读方式" id="view"><option value="section">分节阅读</option><option value="all">全文阅读</option></select>
+    </nav>
+    <section class="content">
+      <article class="markdown-section" id="main" data-name="{{title}}">
+        <div class="count" aria-label="字数与预计阅读时间"></div>
+        <div class="home" data-route="/" data-title="{{title}}">
+          <h1 id="top"><a class="anchor" href="#/"><span>{{title}}</span></a></h1>
+          <div class="brand-area">
+            <a href="{{start}}" title="阅读第一节"><img class="main-logo" src="{{logo}}" alt="RAG Notes" width="1536" height="1024"></a>
+            <h2>🔍 检索增强生成（RAG）学习手记</h2>
+            <p><em>{{summary}}</em></p>
+            <div class="badges">{{facts}}</div>
+            <div class="badges actions">{{actions}}</div>
+            <div class="features"><table aria-label="学习内容"><tbody><tr>
+              <td>🎯 <strong>RAG 基础</strong><br>原理与技术演进</td>
+              <td>🧩 <strong>数据与索引</strong><br>文本分块与嵌入</td>
+              <td>🔍 <strong>检索优化</strong><br>查询、融合与重排</td>
+              <td>📊 <strong>生成与评估</strong><br>输出约束与指标</td>
+            </tr></tbody></table></div>
+          </div>
+          <h2 id="intro"><a class="anchor" href="#/?id=intro"><span>写在前面</span></a></h2>
+          {{intro}}
+          <h2 id="series"><a class="anchor" href="#/?id=series"><span>内容大纲</span></a></h2>
+          {{outline}}
+          {{glossary}}
+        </div>
+        {{article}}
+        <nav class="pagination" aria-label="章节翻页"></nav>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
