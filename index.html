@@ -47,7 +47,7 @@
             <a href="#/chapter1/01" title="阅读第一节"><img class="main-logo" src="assets/logo.png" alt="RAG Notes" width="1536" height="1024"></a>
             <h2>🔍 检索增强生成（RAG）学习手记</h2>
             <p><em>从向量嵌入到混合检索，理解检索增强生成的原理与评估方法。</em></p>
-            <div class="badges"><span class="badge red"><span>章节</span><b>6 章</b></span><span class="badge aqua"><span>学习笔记</span><b>18 节</b></span><span class="badge teal"><span>概念图解</span><b>40 幅</b></span></div>
+            <div class="badges"><span class="badge red"><span>章节</span><b>6 章</b></span><span class="badge aqua"><span>学习笔记</span><b>18 节</b></span><span class="badge teal"><span>概念图解</span><b>42 幅</b></span></div>
             <div class="badges actions"><a class="badge green" href="#/chapter1/01"><span>📖 分节阅读</span><b>第一节</b></a><a class="badge blue" href="#/all"><span>📄 完整笔记</span><b>阅读全文</b></a><a class="badge violet" href="#/?id=terms"><span>📚 概念速查</span><b>易混辨析</b></a></div>
             <div class="features"><table aria-label="学习内容"><tbody><tr>
               <td>🎯 <strong>RAG 基础</strong><br>原理与技术演进</td>
@@ -430,6 +430,74 @@
 <hr />
 </section>
 <section class="unit" data-route="/chapter1/03" data-chapter="第一章 解锁 RAG" data-title="第三节 四步构建 RAG"><h1><a class="anchor" href="#/chapter1/03"><span>第三节 四步构建 RAG</span></a></h1><p>无论采用哪种开发框架或原生代码实现，一个最小可行（MVP）的 RAG 应用都可以拆解为首尾相连的四个步骤：<strong>数据准备</strong>、<strong>索引构建</strong>、<strong>查询与检索</strong>以及<strong>生成集成</strong>。前两步通常在离线入库时执行，后两步在用户每次提问时在线触发。</p>
+<figure class="concept-figure arch-diagram">
+  <svg viewBox="0 0 680 300" role="img" aria-label="RAG 整体架构图：离线阶段完成文档加载、分块、向量化与建库；在线阶段接收问题后经过检索、重排并联合参数化知识生成回答">
+    <defs>
+      <marker id="pipe-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+        <path d="M0 0 L7 3.5 L0 7 Z" fill="var(--theme-color)"/>
+      </marker>
+    </defs>
+    <!-- Offline row -->
+    <rect x="12" y="14" width="656" height="114" rx="8" fill="var(--paper)" stroke="var(--line)" stroke-width="1.2"/>
+    <text x="26" y="38" fill="var(--deep-green)" font-size="13.5" font-weight="600">离线构建阶段（知识准备与索引）</text>
+    <g font-size="13" text-anchor="middle" fill="var(--ink)">
+      <rect x="26" y="54" width="112" height="52" rx="6" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="82" y="77" font-weight="600">原始文档</text>
+      <text x="82" y="96" font-size="11.5" fill="var(--muted)">PDF / HTML / 表格</text>
+
+      <line x1="138" y1="80" x2="162" y2="80" stroke="var(--theme-color)" stroke-width="2" marker-end="url(#pipe-arrow)"/>
+
+      <rect x="166" y="54" width="112" height="52" rx="6" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="222" y="77" font-weight="600">解析与分块</text>
+      <text x="222" y="96" font-size="11.5" fill="var(--muted)">结构元素 + 元数据</text>
+
+      <line x1="278" y1="80" x2="302" y2="80" stroke="var(--theme-color)" stroke-width="2" marker-end="url(#pipe-arrow)"/>
+
+      <rect x="306" y="54" width="124" height="52" rx="6" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="368" y="77" font-weight="600">嵌入 / 词法编码</text>
+      <text x="368" y="96" font-size="11.5" fill="var(--muted)">密集向量 + 词项索引</text>
+
+      <line x1="430" y1="80" x2="454" y2="80" stroke="var(--theme-color)" stroke-width="2" marker-end="url(#pipe-arrow)"/>
+
+      <rect x="458" y="54" width="194" height="52" rx="6" fill="var(--selected)" stroke="var(--theme-color)" stroke-width="1.5"/>
+      <text x="555" y="77" font-weight="600" fill="var(--deep-green)">向量数据库 / 非参数化记忆</text>
+      <text x="555" y="96" font-size="11.5" fill="var(--ink)">ANN 索引 + 原文与出处映射</text>
+    </g>
+
+    <!-- Connector between Offline DB and Online Retrieval -->
+    <line x1="555" y1="106" x2="555" y2="178" stroke="var(--theme-color)" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#pipe-arrow)"/>
+    <text x="565" y="152" fill="var(--deep-green)" font-size="11.5">Top-K 召回</text>
+
+    <!-- Online row -->
+    <rect x="12" y="166" width="656" height="122" rx="8" fill="var(--paper)" stroke="var(--line)" stroke-width="1.2"/>
+    <text x="26" y="190" fill="var(--deep-green)" font-size="13.5" font-weight="600">在线问答阶段（检索增强与条件生成）</text>
+    <g font-size="13" text-anchor="middle" fill="var(--ink)">
+      <rect x="26" y="206" width="102" height="58" rx="6" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="77" y="230" font-weight="600">用户问题 x</text>
+      <text x="77" y="249" font-size="11.5" fill="var(--muted)">改写 / 路由 / 过滤</text>
+
+      <line x1="128" y1="235" x2="152" y2="235" stroke="var(--theme-color)" stroke-width="2" marker-end="url(#pipe-arrow)"/>
+
+      <rect x="156" y="206" width="124" height="58" rx="6" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="218" y="230" font-weight="600">混合检索与重排</text>
+      <text x="218" y="249" font-size="11.5" fill="var(--muted)">选出高相关证据 z</text>
+
+      <line x1="280" y1="235" x2="304" y2="235" stroke="var(--theme-color)" stroke-width="2" marker-end="url(#pipe-arrow)"/>
+
+      <rect x="308" y="206" width="126" height="58" rx="6" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="371" y="230" font-weight="600">上下文构建</text>
+      <text x="371" y="249" font-size="11.5" fill="var(--muted)">指令 + 证据 z + 问题 x</text>
+
+      <line x1="434" y1="235" x2="458" y2="235" stroke="var(--theme-color)" stroke-width="2" marker-end="url(#pipe-arrow)"/>
+
+      <rect x="462" y="206" width="190" height="58" rx="6" fill="var(--selected)" stroke="var(--theme-color)" stroke-width="1.5"/>
+      <text x="557" y="230" font-weight="600" fill="var(--deep-green)">LLM 生成回答 y</text>
+      <text x="557" y="249" font-size="11.5" fill="var(--ink)">参数化知识 θ 融合外部证据 z</text>
+    </g>
+  </svg>
+  <figcaption>图 1-4　RAG 四步核心流水线：离线完成数据准备与索引构建，在线执行检索重排与上下文生成。</figcaption>
+</figure>
+
 <h2>一、数据准备：加载与按结构切分</h2>
 <p>数据准备首先通过文档加载器（如 <code>TextLoader</code> 或 <code>SimpleDirectoryReader</code>）将原始 Markdown、PDF 等文件读入为包含正文内容和来源元数据的文档对象。</p>
 <p>随后需要执行<strong>文本分块（Chunking）</strong>，将长文档切分为大小可控的文本块。以常用的 <code>RecursiveCharacterTextSplitter</code> 为例，当使用默认参数初始化时，它并不按字符数盲目硬切，而是体现了清晰的语义保留逻辑：</p>
@@ -1473,7 +1541,7 @@
 <p>以 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x0007C;</mo><mi>D</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x0003D;</mo><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">l</mi></mrow></mrow></math></span> 且取常用值 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>k</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>1.2</mn></mrow></math></span> 为例，词频因子 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><mn>2.2</mn><mi>f</mi></mrow><mrow><mi>f</mi><mo>&#x0002B;</mo><mn>1.2</mn></mrow></mfrac></mrow></math></span> 在词频从 1 次增至 3 次时由 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1.00</mn></mrow></math></span> 升至约 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1.57</mn></mrow></math></span>，即使增至 10 次也仅升至约 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1.96</mn></mrow></math></span>，逐渐逼近上限 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2.2</mn></mrow></math></span>。这种饱和机制能防止高频重复词过度抬高文档得分。</p>
 <p>稀疏向量的主要优点是<strong>可解释性极强</strong>（每个维度对应确切的词）、无需训练、能够实现关键词的精确匹配，对于专业术语、错误码和特定名词的检索效果好。主要缺点是<strong>无法理解语义</strong>——例如无法识别“汽车”和“轿车”是同义词，存在“词汇鸿沟”。</p>
 <h3>1.2 密集向量</h3>
-<p><strong>密集向量</strong>，也常被称为“语义向量”，是通过深度学习模型学习到的数据（如文本、图像）的低维、稠密的浮点数表示。它旨在将原始数据映射到一个连续的“语义空间”中捕捉语义或概念。在理想语义空间中，向量之间的距离和方向代表概念之间的关系，例如 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D42F;</mi><mo stretchy="false">&#x00028;</mo><mtext>国王</mtext><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mi>&#x1D42F;</mi><mo stretchy="false">&#x00028;</mo><mtext>男人</mtext><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mi>&#x1D42F;</mi><mo stretchy="false">&#x00028;</mo><mtext>女人</mtext><mo stretchy="false">&#x00029;</mo><mo>&#x02248;</mo><mi>&#x1D42F;</mi><mo stretchy="false">&#x00028;</mo><mtext>女王</mtext><mo stretchy="false">&#x00029;</mo></mrow></math></span>。其代表包括 Word2Vec、GloVe 以及所有基于 Transformer 的模型（如 BERT、BGE）生成的嵌入。</p>
+<p><strong>密集向量</strong>，也常被称为“语义向量”，是通过深度学习模型学习到的数据（如文本、图像）的低维、稠密的浮点数表示。它旨在将原始数据映射到一个连续的“语义空间”中捕捉语义或概念。在理想语义空间中，向量之间的距离和方向代表概念之间的关系，例如 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D42F;</mi><mo stretchy="false">&#x00028;</mo><mtext>国王</mtext><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mi>&#x1D42F;</mi><mo stretchy="false">&#x00028;</mo><mtext>男人</mtext><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mi>&#x1D42F;</mi><mo stretchy="false">&#x00028;</mo><mtext>女人</mtext><mo stretchy="false">&#x00029;</mo><mo>&#x02248;</mo><mi>&#x1D42F;</mi><mo stretchy="false">&#x00028;</mo><mtext>王后</mtext><mo stretchy="false">&#x00029;</mo></mrow></math></span>。其代表包括 Word2Vec、GloVe 以及所有基于 Transformer 的模型（如 BERT、BGE）生成的嵌入。</p>
 <p>密集向量的主要优点是能够理解同义词、近义词和上下文关系，泛化能力强，在语义搜索任务中表现卓越。但缺点也同样明显：可解释性差（每个维度没有直接物理意义），需要大量数据和算力训练，且对精确编号、罕见专名及**未登录词（OOV）**敏感。</p>
 <blockquote>
 <p><strong>OOV（Out-of-Vocabulary）未登录词</strong>：指模型训练时未出现在词汇表中、但在实际使用时遇到的新词（例如早期词表里没有“ChatGPT”）。传统的稀疏向量方法对 OOV 词汇会完全忽略，而现代密集向量模型通过子词分割（如 BPE、WordPiece）能将新词拆成已知子词处理，从而更好地缓解 OOV 问题。此外，如 BGE-M3 等现代模型也开始学习“神经稀疏向量”，为词汇赋予上下文感知的权重。</p>
@@ -1530,6 +1598,55 @@
 </tbody>
 </table></div>
 <p>甲虽然在关键词路拿了第一，却未进入语义路，总分落后于两路兼顾的乙和丙。</p>
+<figure class="concept-figure arch-diagram">
+  <svg viewBox="0 0 680 232" role="img" aria-label="RRF 倒数排序融合示意：稀疏检索与密集检索各自给出名次，按 1 除以 rank 加 60 计算融合分，双路都靠前的文档胜出">
+    <defs>
+      <marker id="rrf-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+        <path d="M0 0 L6 3 L0 6 Z" fill="var(--theme-color)"/>
+      </marker>
+    </defs>
+    <g font-size="12.5" fill="var(--ink)">
+      <!-- Left top: BM25 list -->
+      <rect x="12" y="12" width="186" height="96" rx="8" fill="var(--paper)" stroke="var(--line)"/>
+      <text x="24" y="34" font-weight="600" fill="var(--deep-green)">稀疏检索（BM25）</text>
+      <text x="24" y="56">#1  文档 甲（1/61 = 0.01639）</text>
+      <text x="24" y="76" font-weight="600" fill="var(--deep-green)">#2  文档 乙（1/62 = 0.01613）</text>
+      <text x="24" y="96">#3  文档 丙（1/63 = 0.01587）</text>
+
+      <!-- Left bottom: Dense list -->
+      <rect x="12" y="124" width="186" height="96" rx="8" fill="var(--paper)" stroke="var(--line)"/>
+      <text x="24" y="146" font-weight="600" fill="var(--deep-green)">密集检索（Dense）</text>
+      <text x="24" y="168" font-weight="600" fill="var(--deep-green)">#1  文档 乙（1/61 = 0.01639）</text>
+      <text x="24" y="188">#2  文档 丙（1/62 = 0.01613）</text>
+      <text x="24" y="208" fill="var(--muted)">未召回 文档 甲（0）</text>
+
+      <!-- Connectors to RRF box -->
+      <path d="M198 60 H232 V102 H256" fill="none" stroke="var(--theme-color)" stroke-width="1.8" marker-end="url(#rrf-arrow)"/>
+      <path d="M198 172 H232 V130 H256" fill="none" stroke="var(--theme-color)" stroke-width="1.8" marker-end="url(#rrf-arrow)"/>
+
+      <!-- Middle: RRF Formula Box -->
+      <rect x="260" y="70" width="166" height="92" rx="8" fill="var(--selected)" stroke="var(--theme-color)" stroke-width="1.5"/>
+      <text x="343" y="96" text-anchor="middle" font-weight="600" fill="var(--deep-green)">RRF 名次融合（c = 60）</text>
+      <text x="343" y="120" text-anchor="middle" font-size="13" font-weight="600">Σ 1 / (rankᵢ(d) + 60)</text>
+      <text x="343" y="142" text-anchor="middle" font-size="11" fill="var(--muted)">忽略原始得分量纲差异</text>
+
+      <!-- Connector to Final Rank -->
+      <line x1="426" y1="116" x2="458" y2="116" stroke="var(--theme-color)" stroke-width="1.8" marker-end="url(#rrf-arrow)"/>
+
+      <!-- Right: Merged Ranking -->
+      <rect x="462" y="34" width="206" height="164" rx="8" fill="var(--paper)" stroke="var(--line)"/>
+      <text x="476" y="58" font-weight="600" fill="var(--deep-green)">融合重排结果</text>
+      <rect x="474" y="70" width="182" height="32" rx="5" fill="var(--selected)" stroke="var(--theme-color)"/>
+      <text x="484" y="91" font-weight="600" fill="var(--deep-green)">#1 乙：0.03252（双路靠前）</text>
+      <rect x="474" y="110" width="182" height="32" rx="5" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="484" y="131">#2 丙：0.03200（两路均在榜）</text>
+      <rect x="474" y="150" width="182" height="32" rx="5" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="484" y="171" fill="var(--muted)">#3 甲：0.01639（仅单路命中）</text>
+    </g>
+  </svg>
+  <figcaption>图 4-2　RRF 倒数排序融合。只依赖排名倒数即可绕开分数尺度差异，让双路稳健命中的文档脱颖而出。</figcaption>
+</figure>
+
 <p><strong>一个常见的反直觉现象思考：</strong> 为什么有时一篇文档（比如在实测“悬崖上的巨龙”查询时，某条在密集检索和稀疏检索中<strong>都稳居第 3 名</strong>的文档），在 RRF 混合检索后反而可能跌到<strong>第 5 名</strong>？答案就藏在公式里：RRF 不看单路名次的对称平均，而是奖励排名越靠前带来的非线性增量（或受各路 <code>top_k</code> 候选截断范围影响）。当另外两篇文档分别在某一路排到第 1 名、在另一路排到第 4/5 名（或者在其中一路凭极高单路名次叠加另一路的靠后候选）时，它们的 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mn>1</mn></msub><mo>&#x0002B;</mo><mn>60</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mn>2</mn></msub><mo>&#x0002B;</mo><mn>60</mn><mo stretchy="false">&#x00029;</mo></mrow></math></span> 之和依然可能反超“双路第 3”的 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mo>&#x0002F;</mo><mn>63</mn></mrow></math></span>！这说明 RRF 虽无需校准尺度，却也会丢失原始分数差距的强弱信息。</p>
 <h3>2.2 加权线性组合</h3>
 <p>如果先将各路得分归一化到相同区间（如 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math></span>），就可以按权重参数 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi><mo>&#x02208;</mo><mo stretchy="false">[</mo><mn>0</mn><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math></span> 进行线性组合：</p>

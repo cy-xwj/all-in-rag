@@ -282,45 +282,45 @@
     pre.dataset.lang = code.className.replace("language-", "");
     pre.append(copy);
   }
-})();
 
   const queryVector = document.querySelector("#query-vector");
-if (queryVector) {
-  function updateSimilarity() {
-    const axis = Number(queryVector.value);
-    const line = document.querySelector("#query-line");
-    line.setAttribute("x2", [237, 37][axis]);
-    line.setAttribute("y2", [246, 46][axis]);
-    const a = [0.8, 0.6][axis], b = [0.6, 0.8][axis];
-    document.querySelector("#similarity").textContent =
-      "甲为 " + a + "，乙为 " + b + "。" + (a > b ? "甲" : "乙") + "排第一。";
+  if (queryVector) {
+    function updateSimilarity() {
+      const axis = Number(queryVector.value);
+      const line = document.querySelector("#query-line");
+      line.setAttribute("x2", [237, 37][axis]);
+      line.setAttribute("y2", [246, 46][axis]);
+      const a = [0.8, 0.6][axis], b = [0.6, 0.8][axis];
+      document.querySelector("#similarity").textContent =
+        "甲为 " + a + "，乙为 " + b + "。" + (a > b ? "甲" : "乙") + "排第一。";
+    }
+    queryVector.addEventListener("change", updateSimilarity);
+    updateSimilarity();
   }
-  queryVector.addEventListener("change", updateSimilarity);
-  updateSimilarity();
-}
 
-const wikiImgs = [...document.querySelectorAll(".wiki-figure img")];
-if (wikiImgs.length) {
-  const overlay = document.createElement("div");
-  overlay.className = "img-lightbox";
-  overlay.hidden = true;
-  overlay.setAttribute("role", "dialog");
-  overlay.setAttribute("aria-modal", "true");
-  overlay.setAttribute("aria-label", "图片放大预览");
-  const fullImg = document.createElement("img");
-  const caption = document.createElement("p");
-  overlay.append(fullImg, caption);
-  document.body.append(overlay);
-  const closeZoom = () => { overlay.hidden = true; fullImg.removeAttribute("src"); };
-  overlay.addEventListener("click", closeZoom);
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !overlay.hidden) closeZoom(); });
-  for (const img of wikiImgs) {
-    img.title = "点击放大查看";
-    img.addEventListener("click", () => {
-      fullImg.src = img.src;
-      fullImg.alt = img.alt;
-      caption.textContent = img.alt || "";
-      overlay.hidden = false;
-    });
+  const wikiImgs = [...document.querySelectorAll(".wiki-figure img")];
+  if (wikiImgs.length) {
+    const overlay = document.createElement("div");
+    overlay.className = "img-lightbox";
+    overlay.hidden = true;
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "图片放大预览");
+    const fullImg = document.createElement("img");
+    const caption = document.createElement("p");
+    overlay.append(fullImg, caption);
+    document.body.append(overlay);
+    const closeZoom = () => { overlay.hidden = true; fullImg.removeAttribute("src"); };
+    overlay.addEventListener("click", closeZoom);
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !overlay.hidden) closeZoom(); });
+    for (const img of wikiImgs) {
+      img.title = "点击放大查看";
+      img.addEventListener("click", () => {
+        fullImg.src = img.src;
+        fullImg.alt = img.alt;
+        caption.textContent = img.alt || "";
+        overlay.hidden = false;
+      });
+    }
   }
-}
+})();

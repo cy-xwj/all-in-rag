@@ -70,9 +70,9 @@ def figure(name):
 MD = MarkdownIt("commonmark", {"html": False, "highlight": highlight}).enable("table")
 MD.use(dollarmath_plugin, renderer=formula, allow_labels=False, allow_space=False)
 FIGURES = (
-    "pipeline", "evolution", "boundary", "pooling", "chunking", "cosine", "contrastive",
-    "multimodal", "ann_index", "window", "bm25", "graphquery", "ranking", "crag",
-    "structured", "support", "triad", "metrics",
+    "pipeline", "boundary", "pooling", "chunking", "cosine", "contrastive",
+    "ann_index", "window", "bm25", "rrf", "graphquery", "ranking",
+    "structured", "support", "metrics",
 )
 
 

@@ -1,0 +1,48 @@
+<figure class="concept-figure arch-diagram">
+  <svg viewBox="0 0 680 232" role="img" aria-label="RRF 倒数排序融合示意：稀疏检索与密集检索各自给出名次，按 1 除以 rank 加 60 计算融合分，双路都靠前的文档胜出">
+    <defs>
+      <marker id="rrf-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+        <path d="M0 0 L6 3 L0 6 Z" fill="var(--theme-color)"/>
+      </marker>
+    </defs>
+    <g font-size="12.5" fill="var(--ink)">
+      <!-- Left top: BM25 list -->
+      <rect x="12" y="12" width="186" height="96" rx="8" fill="var(--paper)" stroke="var(--line)"/>
+      <text x="24" y="34" font-weight="600" fill="var(--deep-green)">稀疏检索（BM25）</text>
+      <text x="24" y="56">#1  文档 甲（1/61 = 0.01639）</text>
+      <text x="24" y="76" font-weight="600" fill="var(--deep-green)">#2  文档 乙（1/62 = 0.01613）</text>
+      <text x="24" y="96">#3  文档 丙（1/63 = 0.01587）</text>
+
+      <!-- Left bottom: Dense list -->
+      <rect x="12" y="124" width="186" height="96" rx="8" fill="var(--paper)" stroke="var(--line)"/>
+      <text x="24" y="146" font-weight="600" fill="var(--deep-green)">密集检索（Dense）</text>
+      <text x="24" y="168" font-weight="600" fill="var(--deep-green)">#1  文档 乙（1/61 = 0.01639）</text>
+      <text x="24" y="188">#2  文档 丙（1/62 = 0.01613）</text>
+      <text x="24" y="208" fill="var(--muted)">未召回 文档 甲（0）</text>
+
+      <!-- Connectors to RRF box -->
+      <path d="M198 60 H232 V102 H256" fill="none" stroke="var(--theme-color)" stroke-width="1.8" marker-end="url(#rrf-arrow)"/>
+      <path d="M198 172 H232 V130 H256" fill="none" stroke="var(--theme-color)" stroke-width="1.8" marker-end="url(#rrf-arrow)"/>
+
+      <!-- Middle: RRF Formula Box -->
+      <rect x="260" y="70" width="166" height="92" rx="8" fill="var(--selected)" stroke="var(--theme-color)" stroke-width="1.5"/>
+      <text x="343" y="96" text-anchor="middle" font-weight="600" fill="var(--deep-green)">RRF 名次融合（c = 60）</text>
+      <text x="343" y="120" text-anchor="middle" font-size="13" font-weight="600">Σ 1 / (rankᵢ(d) + 60)</text>
+      <text x="343" y="142" text-anchor="middle" font-size="11" fill="var(--muted)">忽略原始得分量纲差异</text>
+
+      <!-- Connector to Final Rank -->
+      <line x1="426" y1="116" x2="458" y2="116" stroke="var(--theme-color)" stroke-width="1.8" marker-end="url(#rrf-arrow)"/>
+
+      <!-- Right: Merged Ranking -->
+      <rect x="462" y="34" width="206" height="164" rx="8" fill="var(--paper)" stroke="var(--line)"/>
+      <text x="476" y="58" font-weight="600" fill="var(--deep-green)">融合重排结果</text>
+      <rect x="474" y="70" width="182" height="32" rx="5" fill="var(--selected)" stroke="var(--theme-color)"/>
+      <text x="484" y="91" font-weight="600" fill="var(--deep-green)">#1 乙：0.03252（双路靠前）</text>
+      <rect x="474" y="110" width="182" height="32" rx="5" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="484" y="131">#2 丙：0.03200（两路均在榜）</text>
+      <rect x="474" y="150" width="182" height="32" rx="5" fill="var(--tint)" stroke="var(--line)"/>
+      <text x="484" y="171" fill="var(--muted)">#3 甲：0.01639（仅单路命中）</text>
+    </g>
+  </svg>
+  <figcaption>图 4-2　RRF 倒数排序融合。只依赖排名倒数即可绕开分数尺度差异，让双路稳健命中的文档脱颖而出。</figcaption>
+</figure>
